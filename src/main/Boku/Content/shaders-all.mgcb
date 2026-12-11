@@ -1,0 +1,178 @@
+#----------------------------- Global Properties ----------------------------#
+/outputDir:/tmp/opencode/kodu-shaders-all
+/intermediateDir:/tmp/opencode/kodu-shaders-all/obj
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#---------------------------------- Content ---------------------------------#
+#begin Shaders/Billboard.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Billboard.fx
+
+#begin Shaders/Box4x4BlurFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Box4x4BlurFilter.fx
+
+#begin Shaders/CameraSpaceQuad.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/CameraSpaceQuad.fx
+
+#begin Shaders/CopyFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/CopyFilter.fx
+
+#begin Shaders/DistortFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/DistortFilter.fx
+
+#begin Shaders/DOF_Filter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/DOF_Filter.fx
+
+#begin Shaders/EditFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/EditFilter.fx
+
+#begin Shaders/GaussianFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/GaussianFilter.fx
+
+#begin Shaders/HelpOverlay.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/HelpOverlay.fx
+
+#begin Shaders/Particle2D.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Particle2D.fx
+
+#begin Shaders/Particle3D.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Particle3D.fx
+
+#begin Shaders/Road.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Road.fx
+
+#begin Shaders/ScreenSpaceQuad.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/ScreenSpaceQuad.fx
+
+#begin Shaders/SimpleQuad.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/SimpleQuad.fx
+
+#begin Shaders/SkyBox.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/SkyBox.fx
+
+#begin Shaders/Standard.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Standard.fx
+
+#begin Shaders/ThoughtBalloon.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/ThoughtBalloon.fx
+
+#begin Shaders/ThresholdFilter.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/ThresholdFilter.fx
+
+#begin Shaders/TitleScreen.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/TitleScreen.fx
+
+#begin Shaders/UI.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/UI.fx
+
+#begin Shaders/UI2D.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/UI2D.fx
+
+#begin Shaders/Utils.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Utils.fx
+
+#begin Shaders/Red.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Red.fx
+
+#begin Shaders/Water.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Water.fx
+
+#begin Shaders/HealthBar.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/HealthBar.fx
+
+#begin Shaders/ScoreEffect.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/ScoreEffect.fx
+
+#begin Shaders/FPEGlow.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/FPEGlow.fx
+
+#begin Shaders/FPEDistort.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/FPEDistort.fx
+
+#begin Shaders/SharedParticle2D.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/SharedParticle2D.fx
+
+#begin Shaders/Shield.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Shield.fx
+
+#begin Shaders/ShowBudget.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/ShowBudget.fx
+
+#begin Shaders/Ripple.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Ripple.fx
+
+#begin Shaders/Terrain_FD_Color.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Terrain_FD_Color.fx
+
+#begin Shaders/Terrain_FD_Edit.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/build:Shaders/Terrain_FD_Edit.fx

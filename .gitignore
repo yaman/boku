@@ -1,0 +1,18 @@
+# Extracted game content from the official Kodu 1.6.18 MSI.
+# 248 MB, not redistributable from this repository. See AGENTS.md.
+/content/
+
+# Published macOS app bundles. Built locally, several hundred MB.
+/dist/
+
+# Build output
+bin/
+obj/
+*.log
+
+# Local SDK and Wine prefix used for the Linux shader build
+.dotnet/
+.winemonogame/
+
+# Effect compiler intermediates
+*.mgfxo

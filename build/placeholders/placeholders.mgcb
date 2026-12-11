@@ -1,0 +1,12 @@
+/outputDir:out
+/intermediateDir:out/obj
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#begin SharingBackground.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:SharingBackground.png

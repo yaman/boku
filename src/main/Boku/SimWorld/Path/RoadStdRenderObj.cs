@@ -295,6 +295,10 @@ namespace Boku.SimWorld.Path
             Parameter(EffectParams.EmissiveColor).Set(EmissiveColor);
             Parameter(EffectParams.SpecularPower).Set(SpecularPower);
             Parameter(EffectParams.Shininess).Set(Shininess);
+            // ShaderGlobals only pushes LightWrap to the Standard effect; without
+            // it MonoGame leaves the road's shared LightWrap at zero and the
+            // lighting term becomes black.
+            Parameter(EffectParams.LightWrap).Set(ShaderGlobals.MakeWrapVec(1.0f));
 
             Parameter(EffectParams.UVXfm).Set(uvXfm);
 

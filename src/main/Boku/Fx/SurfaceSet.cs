@@ -354,6 +354,74 @@ namespace Boku.Fx
             return surfaces[i];
         }
 
+        /// <summary>
+        /// Number of material slots this set can describe.
+        /// </summary>
+        public int SurfaceCount
+        {
+            get { return surfaces.Length; }
+        }
+
+        /// <summary>
+        /// True if this slot has a surface bound to it.
+        /// </summary>
+        public bool HasSurface(int index)
+        {
+            return index >= 0 && index < surfaces.Length && surfaces[index] != null;
+        }
+
+        /// <summary>
+        /// Final diffuse color for a slot, the same value the surface shader
+        /// receives (surface diffuse plus tintable component times tint).
+        /// </summary>
+        public Vector3 GetDiffuse(int index, Vector4 tint)
+        {
+            if (index < 0 || index >= surfaces.Length)
+            {
+                return Vector3.Zero;
+            }
+            Surface surf = Surface(index);
+            if (surf == null)
+            {
+                return Vector3.Zero;
+            }
+            return surf.Diffuse + surf.Tintable * new Vector3(tint.X, tint.Y, tint.Z);
+        }
+
+        public Vector3 GetSpecular(int index)
+        {
+            if (index < 0 || index >= surfaces.Length)
+            {
+                return Vector3.Zero;
+            }
+            Surface surf = Surface(index);
+            return surf != null ? surf.SpecularColor : Vector3.Zero;
+        }
+
+        public float GetSpecularPower(int index)
+        {
+            if (index < 0 || index >= surfaces.Length)
+            {
+                return 1.0f;
+            }
+            Surface surf = Surface(index);
+            return surf != null ? surf.SpecularPower : 1.0f;
+        }
+
+        public Vector3 GetEmissive(int index, Vector4 tint)
+        {
+            if (index < 0 || index >= surfaces.Length)
+            {
+                return Vector3.Zero;
+            }
+            Surface surf = Surface(index);
+            if (surf == null)
+            {
+                return Vector3.Zero;
+            }
+            return surf.Emissive + surf.TintedEmissive * new Vector3(tint.X, tint.Y, tint.Z);
+        }
+
         #endregion Internal
     }
 }

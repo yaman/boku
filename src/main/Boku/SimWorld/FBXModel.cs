@@ -41,6 +41,22 @@ namespace Boku.SimWorld
         private List<Model> models = new List<Model>();
         private Effect effect = null;
 
+#if KODU_SKIA
+        /// <summary>
+        /// Surface colors are applied with the standard shaders on macOS.  Keep
+        /// the surface set and the per-material triangle groups for each part.
+        /// </summary>
+        private SurfaceSet[][][] surfaceSets = null;         // [lod][mesh][part]
+        private List<MaterialGroup>[][][] materialGroups = null;
+
+        private class MaterialGroup
+        {
+            public IndexBuffer Indices;
+            public int PrimitiveCount;
+            public int MaterialIndex;
+        }
+#endif
+
         private Face face = null;   // Face texture for this guy.
         private AnimatorList animators = null;
 
@@ -90,6 +106,299 @@ namespace Boku.SimWorld
             }
             return false;
         }
+
+        private static int[] ReadVertexMaterialIndices(ModelMeshPart part)
+        {
+            int[] materialIndices = new int[part.NumVertices];
+            try
+            {
+                VertexElement[] elements = part.VertexBuffer.VertexDeclaration.GetVertexElements();
+                VertexElement colorElement = new VertexElement();
+                bool hasColor = false;
+                for (int i = 0; i < elements.Length; ++i)
+                {
+                    if (elements[i].VertexElementUsage == VertexElementUsage.Color)
+                    {
+                        colorElement = elements[i];
+                        hasColor = true;
+                        break;
+                    }
+                }
+
+                if (!hasColor)
+                {
+                    return materialIndices;
+                }
+
+                int stride = part.VertexBuffer.VertexDeclaration.VertexStride;
+                byte[] data = new byte[stride * part.NumVertices];
+                part.VertexBuffer.GetData<byte>(data, part.VertexOffset * stride, data.Length);
+
+                for (int v = 0; v < part.NumVertices; ++v)
+                {
+                    int offset = v * stride + colorElement.Offset;
+                    float r = 0.0f;
+                    float g = 0.0f;
+                    float b = 0.0f;
+                    switch (colorElement.VertexElementFormat)
+                    {
+                        case VertexElementFormat.Color:
+                            // XNA Color is packed R,G,B,A in memory.
+                            r = data[offset + 0] / 255.0f;
+                            g = data[offset + 1] / 255.0f;
+                            b = data[offset + 2] / 255.0f;
+                            break;
+                        case VertexElementFormat.Vector3:
+                            r = BitConverter.ToSingle(data, offset + 0);
+                            g = BitConverter.ToSingle(data, offset + 4);
+                            b = BitConverter.ToSingle(data, offset + 8);
+                            break;
+                        case VertexElementFormat.Vector4:
+                            r = BitConverter.ToSingle(data, offset + 0);
+                            g = BitConverter.ToSingle(data, offset + 4);
+                            b = BitConverter.ToSingle(data, offset + 8);
+                            break;
+                        case VertexElementFormat.Byte4:
+                            r = data[offset + 0] / 255.0f;
+                            g = data[offset + 1] / 255.0f;
+                            b = data[offset + 2] / 255.0f;
+                            break;
+                        default:
+                            break;
+                    }
+
+                    int index = (int)(r * 4.1f + g * 2.1f + b * 1.1f);
+                    if (index < 0 || index >= 8)
+                    {
+                        index = 0;
+                    }
+                    materialIndices[v] = index;
+                }
+            }
+            catch
+            {
+                // Leave everything at material zero.
+            }
+            return materialIndices;
+        }
+
+        /// <summary>
+        /// The surface shaders pick a material slot from the vertex color.
+        /// Read that selector on the CPU so the port can also use the surface
+        /// colors with the standard (non-surface) techniques.
+        /// </summary>
+        private static int DominantMaterialIndex(ModelMeshPart part, SurfaceSet set, out int[] counts)
+        {
+            int[] materialIndices = ReadVertexMaterialIndices(part);
+            counts = new int[8];
+            for (int v = 0; v < materialIndices.Length; ++v)
+            {
+                counts[materialIndices[v]]++;
+            }
+
+            int best = 0;
+            for (int i = 1; i < counts.Length; ++i)
+            {
+                if (counts[i] > counts[best] && (set == null || set.HasSurface(i)))
+                {
+                    best = i;
+                }
+            }
+            if (set != null && !set.HasSurface(best))
+            {
+                for (int i = 0; i < counts.Length; ++i)
+                {
+                    if (set.HasSurface(i))
+                    {
+                        best = i;
+                        break;
+                    }
+                }
+            }
+            return best;
+        }
+
+#if KODU_SKIA
+        /// <summary>
+        /// Clamp a material index to a slot that actually has a surface.
+        /// </summary>
+        private static int NearestSurface(SurfaceSet set, int index)
+        {
+            if (set == null || set.HasSurface(index))
+            {
+                return index;
+            }
+            for (int i = index - 1; i >= 0; --i)
+            {
+                if (set.HasSurface(i))
+                {
+                    return i;
+                }
+            }
+            for (int i = 0; i < set.SurfaceCount; ++i)
+            {
+                if (set.HasSurface(i))
+                {
+                    return i;
+                }
+            }
+            return index;
+        }
+
+        /// <summary>
+        /// Split a mesh part's triangles into groups that share a surface
+        /// material.  Each group gets its own index buffer so the standard
+        /// shader can be drawn once per color.
+        /// </summary>
+        private static List<MaterialGroup> BuildMaterialGroups(ModelMeshPart part, SurfaceSet set, out int singleMaterial)
+        {
+            singleMaterial = 0;
+            if (set == null || part.PrimitiveCount <= 0)
+            {
+                return null;
+            }
+
+            int[] vertexMaterials = ReadVertexMaterialIndices(part);
+            int indexCount = part.PrimitiveCount * 3;
+            int[] indices = new int[indexCount];
+            try
+            {
+                if (part.IndexBuffer.IndexElementSize == IndexElementSize.SixteenBits)
+                {
+                    short[] temp = new short[indexCount];
+                    part.IndexBuffer.GetData<short>(temp, part.StartIndex, indexCount);
+                    for (int i = 0; i < indexCount; ++i)
+                    {
+                        indices[i] = temp[i] & 0xffff;
+                    }
+                }
+                else
+                {
+                    part.IndexBuffer.GetData<int>(indices, part.StartIndex, indexCount);
+                }
+            }
+            catch
+            {
+                return null;
+            }
+
+            List<int>[] bins = new List<int>[8];
+            for (int t = 0; t < part.PrimitiveCount; ++t)
+            {
+                int first = indices[t * 3];
+                int local = first - part.VertexOffset;
+                if (local < 0 || local >= vertexMaterials.Length)
+                {
+                    local = first;
+                }
+                int material = (local >= 0 && local < vertexMaterials.Length) ? vertexMaterials[local] : 0;
+                material = NearestSurface(set, material);
+
+                if (bins[material] == null)
+                {
+                    bins[material] = new List<int>(Math.Max(3, indexCount / 8));
+                }
+                bins[material].Add(indices[t * 3 + 0]);
+                bins[material].Add(indices[t * 3 + 1]);
+                bins[material].Add(indices[t * 3 + 2]);
+            }
+
+            int used = 0;
+            int only = 0;
+            for (int i = 0; i < bins.Length; ++i)
+            {
+                if (bins[i] != null && bins[i].Count > 0)
+                {
+                    used++;
+                    only = i;
+                }
+            }
+
+            if (used == 0)
+            {
+                return null;
+            }
+
+            // Always draw through groups so the per-instance tint is applied,
+            // even when the part has a single material.
+            singleMaterial = only;
+
+            GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
+            List<MaterialGroup> groups = new List<MaterialGroup>(used);
+            for (int i = 0; i < bins.Length; ++i)
+            {
+                List<int> bin = bins[i];
+                if (bin == null || bin.Count == 0)
+                {
+                    continue;
+                }
+
+                IndexBuffer buffer;
+                if (part.IndexBuffer.IndexElementSize == IndexElementSize.SixteenBits)
+                {
+                    short[] data = new short[bin.Count];
+                    for (int k = 0; k < data.Length; ++k)
+                    {
+                        data[k] = (short)bin[k];
+                    }
+                    buffer = new IndexBuffer(device, IndexElementSize.SixteenBits, data.Length, BufferUsage.WriteOnly);
+                    buffer.SetData<short>(data);
+                }
+                else
+                {
+                    int[] data = bin.ToArray();
+                    buffer = new IndexBuffer(device, IndexElementSize.ThirtyTwoBits, data.Length, BufferUsage.WriteOnly);
+                    buffer.SetData<int>(data);
+                }
+
+                groups.Add(new MaterialGroup
+                {
+                    Indices = buffer,
+                    PrimitiveCount = bin.Count / 3,
+                    MaterialIndex = i,
+                });
+            }
+            return groups;
+        }
+
+        private void DisposeMaterialGroups()
+        {
+            if (materialGroups != null)
+            {
+                for (int lod = 0; lod < materialGroups.Length; ++lod)
+                {
+                    if (materialGroups[lod] == null)
+                    {
+                        continue;
+                    }
+                    for (int mesh = 0; mesh < materialGroups[lod].Length; ++mesh)
+                    {
+                        if (materialGroups[lod][mesh] == null)
+                        {
+                            continue;
+                        }
+                        for (int part = 0; part < materialGroups[lod][mesh].Length; ++part)
+                        {
+                            List<MaterialGroup> groups = materialGroups[lod][mesh][part];
+                            if (groups == null)
+                            {
+                                continue;
+                            }
+                            for (int g = 0; g < groups.Count; ++g)
+                            {
+                                if (groups[g].Indices != null)
+                                {
+                                    groups[g].Indices.Dispose();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            materialGroups = null;
+            surfaceSets = null;
+        }
+#endif
 
         /// <summary>
         /// Wind techniques run vertices through the skinning palette.  Models with
@@ -552,18 +861,57 @@ namespace Boku.SimWorld
 
                             try
                             {
-                                for (int indexEffectPass = 0; indexEffectPass < Effect.CurrentTechnique.Passes.Count; indexEffectPass++)
+#if KODU_SKIA
+                                SurfaceSet faceSet = GetSurfaceSet(lod, i, j);
+                                if (faceSet != null && faceSet.TechniqueExt.EndsWith("FaceWithSkinning"))
                                 {
-                                    EffectPass pass = Effect.CurrentTechnique.Passes[indexEffectPass];
-                                    pass.Apply();
-                                    device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
-                                                                    part.VertexOffset,
-                                                                    0,
-                                                                    part.NumVertices,
-                                                                    part.StartIndex,
-                                                                    part.PrimitiveCount);
+                                    // The standard textured skinned technique uses the
+                                    // face pixel shader, which composites the eyes.
+                                    EffectTechnique faceTechnique = effectCache.Technique(InGame.RenderEffect.Normal, true);
+                                    if (faceTechnique != null)
+                                    {
+                                        Effect.CurrentTechnique = faceTechnique;
+                                    }
+                                }
 
-                                }   // end loop over each pass.
+                                List<MaterialGroup> groups = GetMaterialGroups(lod, i, j);
+                                if (groups != null)
+                                {
+                                    SurfaceSet surfaceSet = GetSurfaceSet(lod, i, j);
+                                    for (int g = 0; g < groups.Count; ++g)
+                                    {
+                                        SetSurfaceColor(surfaceSet, groups[g].MaterialIndex, DiffuseColor);
+
+                                        device.Indices = groups[g].Indices;
+                                        for (int indexEffectPass = 0; indexEffectPass < Effect.CurrentTechnique.Passes.Count; indexEffectPass++)
+                                        {
+                                            EffectPass pass = Effect.CurrentTechnique.Passes[indexEffectPass];
+                                            pass.Apply();
+                                            device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
+                                                                            part.VertexOffset,
+                                                                            0,
+                                                                            part.NumVertices,
+                                                                            0,
+                                                                            groups[g].PrimitiveCount);
+                                        }
+                                    }
+                                }
+                                else
+#endif
+                                {
+                                    for (int indexEffectPass = 0; indexEffectPass < Effect.CurrentTechnique.Passes.Count; indexEffectPass++)
+                                    {
+                                        EffectPass pass = Effect.CurrentTechnique.Passes[indexEffectPass];
+                                        pass.Apply();
+                                        device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
+                                                                        part.VertexOffset,
+                                                                        0,
+                                                                        part.NumVertices,
+                                                                        part.StartIndex,
+                                                                        part.PrimitiveCount);
+
+                                    }   // end loop over each pass.
+                                }
                             }
                             catch 
                             { 
@@ -577,6 +925,60 @@ namespace Boku.SimWorld
             }   // end loop over each mesh.
 
         }   // end of FBXModel Render()
+
+#if KODU_SKIA
+        private List<MaterialGroup> GetMaterialGroups(int lod, int mesh, int part)
+        {
+            if (materialGroups == null || lod < 0 || lod >= materialGroups.Length)
+            {
+                return null;
+            }
+            List<MaterialGroup>[][] meshGroups = materialGroups[lod];
+            if (meshGroups == null || mesh < 0 || mesh >= meshGroups.Length || meshGroups[mesh] == null)
+            {
+                return null;
+            }
+            if (part < 0 || part >= meshGroups[mesh].Length)
+            {
+                return null;
+            }
+            return meshGroups[mesh][part];
+        }
+
+        private SurfaceSet GetSurfaceSet(int lod, int mesh, int part)
+        {
+            if (surfaceSets == null || lod < 0 || lod >= surfaceSets.Length)
+            {
+                return null;
+            }
+            SurfaceSet[][] meshSets = surfaceSets[lod];
+            if (meshSets == null || mesh < 0 || mesh >= meshSets.Length || meshSets[mesh] == null)
+            {
+                return null;
+            }
+            if (part < 0 || part >= meshSets[mesh].Length)
+            {
+                return null;
+            }
+            return meshSets[mesh][part];
+        }
+
+        private void SetSurfaceColor(SurfaceSet set, int material, Vector4 tint)
+        {
+            if (set == null)
+            {
+                return;
+            }
+            Vector3 diffuse = Vector3.Clamp(set.GetDiffuse(material, tint), Vector3.Zero, Vector3.One);
+            Vector3 emissive = set.GetEmissive(material, tint);
+            Vector3 specular = set.GetSpecular(material);
+
+            Parameter(EffectParams.DiffuseColor).Set(new Vector4(diffuse, 1.0f));
+            Parameter(EffectParams.EmissiveColor).Set(new Vector4(emissive, 1.0f));
+            Parameter(EffectParams.SpecularColor).Set(new Vector4(specular, 1.0f));
+            Parameter(EffectParams.SpecularPower).Set(set.GetSpecularPower(material));
+        }
+#endif
 
         private void RenderSurface(ModelMeshPart part, PartInfo partInfo, int lod)
         {
@@ -618,6 +1020,9 @@ namespace Boku.SimWorld
 
         private void BindSurfaces()
         {
+#if KODU_SKIA
+            DisposeMaterialGroups();
+#endif
             for(int i = 0; i < models.Count; ++i)
             {
                 BindSurfaces(i);
@@ -631,25 +1036,66 @@ namespace Boku.SimWorld
                 && (xmlActor.SurfaceSets != null) 
                 && (xmlActor.SurfaceSets.Count > 0))
             {
+#if KODU_SKIA
+                if (surfaceSets == null)
+                {
+                    surfaceSets = new SurfaceSet[models.Count][][];
+                }
+                if (materialGroups == null)
+                {
+                    materialGroups = new List<MaterialGroup>[models.Count][][];
+                }
+                surfaceSets[which] = new SurfaceSet[model.Meshes.Count][];
+                materialGroups[which] = new List<MaterialGroup>[model.Meshes.Count][];
+#endif
                 for (int i = 0; i < model.Meshes.Count; ++i)
                 {
                     ModelMesh mesh = model.Meshes[i];
                     List<PartInfo> list = infoLists[which][i];
+#if KODU_SKIA
+                    surfaceSets[which][i] = new SurfaceSet[mesh.MeshParts.Count];
+                    materialGroups[which][i] = new List<MaterialGroup>[mesh.MeshParts.Count];
+#endif
                     for (int j = 0; j < mesh.MeshParts.Count; j++)
                     {
                         ModelMeshPart part = mesh.MeshParts[j];
 
+                        SurfaceSet set = xmlActor.FindSet(part.Tag as string);
 #if KODU_SKIA
-                        // Surface-set rendering produces broken geometry under
-                        // MonoGame, so the port uses the standard textured passes.
+                        // MonoGame's surface techniques render the wrong color
+                        // (solid red/black), so use the standard shaders and feed
+                        // them the surface color for this part instead.
                         list[j].SurfaceSet = null;
+                        surfaceSets[which][i][j] = set;
+
+                        int singleMaterial = 0;
+                        materialGroups[which][i][j] = BuildMaterialGroups(part, set, out singleMaterial);
+
+                        if (set != null)
+                        {
+                            int[] counts;
+                            int index = DominantMaterialIndex(part, set, out counts);
+                            if (singleMaterial != 0 || !set.HasSurface(index))
+                            {
+                                index = singleMaterial;
+                            }
+                            index = NearestSurface(set, index);
+
+                            Vector3 diffuse = Vector3.Clamp(set.GetDiffuse(index, Vector4.One), Vector3.Zero, Vector3.One);
+                            Vector3 specular = set.GetSpecular(index);
+                            Vector3 emissive = set.GetEmissive(index, Vector4.One);
+                            list[j].DiffuseColor = new Vector4(diffuse, 1.0f);
+                            list[j].SpecularColor = new Vector4(specular, 1.0f);
+                            list[j].SpecularPower = set.GetSpecularPower(index);
+                            list[j].EmissiveColor = new Vector4(emissive, 1.0f);
+                        }
 #else
-                        list[j].SurfaceSet = xmlActor.FindSet(part.Tag as string);
-#endif
+                        list[j].SurfaceSet = set;
                         if (list[j].SurfaceSet != null)
                         {
                             list[j].SurfaceSet.Bind(effect);
                         }
+#endif
                     }
                 }
             }
@@ -1204,20 +1650,60 @@ namespace Boku.SimWorld
 
             //StopTimer(parmTime);
 
-            //StartTimer(rendTime);
-            Effect.CurrentTechnique.Passes[0].Apply();
-
-            try
+#if KODU_SKIA
+            SurfaceSet faceSet = GetSurfaceSet(pack.lod, pack.meshIdx, pack.partIdx);
+            if (faceSet != null && faceSet.TechniqueExt.EndsWith("FaceWithSkinning"))
             {
-                device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
-                                                part.VertexOffset,
-                                                0,
-                                                part.NumVertices,
-                                                part.StartIndex,
-                                                part.PrimitiveCount);
+                EffectTechnique faceTechnique = effectCache.Technique(InGame.RenderEffect.Normal, true);
+                if (faceTechnique != null)
+                {
+                    Effect.CurrentTechnique = faceTechnique;
+                }
             }
-            catch (Exception)
+#endif
+
+            //StartTimer(rendTime);
+#if KODU_SKIA
+            List<MaterialGroup> groups = GetMaterialGroups(pack.lod, pack.meshIdx, pack.partIdx);
+            if (groups != null)
             {
+                SurfaceSet surfaceSet = GetSurfaceSet(pack.lod, pack.meshIdx, pack.partIdx);
+                for (int g = 0; g < groups.Count; ++g)
+                {
+                    SetSurfaceColor(surfaceSet, groups[g].MaterialIndex, pack.diffuseColor);
+                    Effect.CurrentTechnique.Passes[0].Apply();
+                    try
+                    {
+                        device.Indices = groups[g].Indices;
+                        device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
+                                                        part.VertexOffset,
+                                                        0,
+                                                        part.NumVertices,
+                                                        0,
+                                                        groups[g].PrimitiveCount);
+                    }
+                    catch (Exception)
+                    {
+                    }
+                }
+            }
+            else
+#endif
+            {
+                Effect.CurrentTechnique.Passes[0].Apply();
+
+                try
+                {
+                    device.DrawIndexedPrimitives(PrimitiveType.TriangleList,
+                                                    part.VertexOffset,
+                                                    0,
+                                                    part.NumVertices,
+                                                    part.StartIndex,
+                                                    part.PrimitiveCount);
+                }
+                catch (Exception)
+                {
+                }
             }
 
             //StopTimer(rendTime);
@@ -1408,6 +1894,9 @@ namespace Boku.SimWorld
         {
             BokuGame.Release(ref effect);
             UnBindSurfaces();
+#if KODU_SKIA
+            DisposeMaterialGroups();
+#endif
             for (int i = 0; i < models.Count; ++i)
             {
                 models[i] = null;

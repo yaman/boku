@@ -160,6 +160,19 @@ namespace Boku
             game.Initialize();
             game.LoadContent();
             game.BeginRun();
+
+            // The Windows input layer gets printable characters from WM_CHAR.
+            // MonoGame delivers them through GameWindow.TextInput instead, so
+            // forward them to the same handler the dialogs already use.
+            Window.TextInput += OnTextInput;
+        }
+
+        private void OnTextInput(object sender, TextInputEventArgs e)
+        {
+            if (game != null && game.winKeyboard != null && game.winKeyboard.CharacterEntered != null)
+            {
+                game.winKeyboard.CharacterEntered(e.Character);
+            }
         }
 
         protected override void Update(GameTime gameTime)

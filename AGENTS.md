@@ -25,7 +25,8 @@ Built but unverified:
 
 Known visual gap:
 
-- Model surface shading is disabled (see "Known issues" 2).
+- The `_SURF` shader path is still broken; surface colors are approximated
+  through the standard shaders (see "Known issues" 2).
 
 ## Repository layout
 
@@ -167,7 +168,7 @@ Every change is guarded or justified. Do not revert these without reading why.
 
 | File | Change |
 |---|---|
-| `build/MacHost.cs` | New host: `MacGame : Game`, `MacContentManager` (backslash + case-insensitive resolution), `MacProgram.Main`. Calls `Unicode.Init()` before the game. |
+| `build/MacHost.cs` | New host: `MacGame : Game`, `MacContentManager` (backslash + case-insensitive resolution), `MacProgram.Main`. Calls `Unicode.Init()` before the game. Forwards `GameWindow.TextInput` to `winKeyboard.CharacterEntered`, since macOS has no `WM_CHAR`. |
 | `build/MacStubs.cs`, `build/MacProgram2.cs`, `build/FontStyle.cs` | New support files for the host. |
 | `SysFont.cs`, `SystemFont.cs`, `SysFont.BatchEntry.cs`, `SysFont.CacheEntry.cs` | `#if KODU_SKIA` SkiaSharp text path. GDI+ path kept for Windows. |
 | `SysFont` cache | Skia bitmap is premultiplied BGRA, so the manual premultiply step is skipped under `KODU_SKIA`. |
@@ -175,7 +176,7 @@ Every change is guarded or justified. Do not revert these without reading why.
 | `Storage4.cs` | `ResolveCase` makes reads case-insensitive; `SavedGames/Boku/Player1` built with `Path.Combine`. |
 | `BokuSettings.cs` | `PreferReach` returns true under `KODU_SKIA` (the build uses the SM2 shader variants). |
 | `EffectCache.cs` | `EffectParameterExtensions.Set` (null-safe writes); assert suppressed under `KODU_SKIA`. 245 call sites use `.Set(...)`. |
-| `FBXModel.cs` | `SurfaceSet = null` under `KODU_SKIA` (see known issue 2). |
+| `FBXModel.cs` | Under `KODU_SKIA`, surface colors are drawn with the standard shaders; each part's triangles are grouped by material index so bots and foliage keep their surface colors. The `_SURF` techniques themselves are still not used (see known issue 2). |
 | `Billboard.cs` | Removed the unused `WorldMatrix` parameter (MonoGame strips it). |
 | `TitleScreen.cs` | Missing `MicrosoftLogo` asset falls back to a transparent texture. |
 | `WinStoreHelpers.cs` | `IsRunningAsUwp` returns false on non-Windows. |
@@ -191,14 +192,17 @@ MonoGame's effect compiler drops globals that a shader never reads. Any
 1. **Never run on macOS.** Run `dist/kodu-osx-arm64/Kodu.command` (or the debug
    build) on a Mac and fix the first failure. Expect the first issues around
    SDL/Metal or the .NET runtime, not in game code.
-2. **Surface shading is disabled.** `SurfaceSet` draws the skinned `_SURF`
-   vertex shaders and produces garbage geometry — the main-menu greeter fills
-   the screen with a flat red trapezoid. With `SurfaceSet = null` the same model
-   renders correctly, flat-shaded. To fix: compare
+2. **Surface shaders are still broken.** The `_SURF` techniques produce wrong
+   colors (solid red/black) and bad geometry under MonoGame. `FBXModel` now
+   keeps `SurfaceSet = null`, reads the material index from each vertex color,
+   splits the part's triangles into per-material index buffers, and draws them
+   with the standard shaders and the surface diffuse/specular/emissive values.
+   Actors therefore keep their colors, but surface bump/dirt detail and the
+   `BokuFace` eye shader are not applied. To fix properly: compare
    `ColorWithSkinVS_SURF_SM2` (broken) with `ColorWithSkinVS_SM2` (works) in
    `Standard_SM2.fx` / `Surface_SM2.fx`, and check the `_SURF` technique's
    vertex input layout and the `MaterialIndex(input.color.rgb)` path. Until it
-   is fixed, keep surfaces off.
+   is fixed, keep `_SURF` off.
 3. **MicrosoftLogo placeholder.** `Content/Textures/MicrosoftLogo.xnb` does not
    exist in the 1.6.18 installer. The loading screen uses a 1×1 transparent
    texture.

@@ -101,11 +101,11 @@ namespace Boku.Fx
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
 
             Matrix worldViewProjMatrix = worldMatrix * camera.ViewProjectionMatrix;
-            effect.Parameters[ "WorldViewProjMatrix" ].SetValue(worldViewProjMatrix);
-            effect.Parameters[ "WorldMatrix" ].SetValue(worldMatrix);
-            effect.Parameters[ "Texture" ].SetValue(texture);
-            effect.Parameters[ "Alpha" ].SetValue(alpha);
-            effect.Parameters[ "Tint" ].SetValue(tint);
+            effect.Parameters[ "WorldViewProjMatrix" ].Set(worldViewProjMatrix);
+            effect.Parameters[ "WorldMatrix" ].Set(worldMatrix);
+            effect.Parameters[ "Texture" ].Set(texture);
+            effect.Parameters[ "Alpha" ].Set(alpha);
+            effect.Parameters[ "Tint" ].Set(tint);
 
             effect.CurrentTechnique = effect.Techniques[ "TexturedNormalAlpha" ];
 
@@ -153,12 +153,12 @@ namespace Boku.Fx
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
 
             Matrix worldViewProjMatrix = worldMatrix * camera.ViewProjectionMatrix;
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-            effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
-            effect.Parameters["Texture"].SetValue(texture);
-            effect.Parameters["AlphaMap"].SetValue(alphaMap);
-            effect.Parameters["Alpha"].SetValue(alpha);
-            effect.Parameters["Tint"].SetValue(tint);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+            effect.Parameters["WorldMatrix"].Set(worldMatrix);
+            effect.Parameters["Texture"].Set(texture);
+            effect.Parameters["AlphaMap"].Set(alphaMap);
+            effect.Parameters["Alpha"].Set(alpha);
+            effect.Parameters["Tint"].Set(tint);
 
             effect.CurrentTechnique = effect.Techniques["TexturedWithAlphaMap"];
 

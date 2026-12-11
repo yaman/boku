@@ -264,18 +264,18 @@ namespace Boku.UI2D
             if (altShader)
             {
                 effect.CurrentTechnique = effect.Techniques["AltNormalMapped"];
-                effect.Parameters["DiffuseTexture"].SetValue(diffuse);
+                effect.Parameters["DiffuseTexture"].Set(diffuse);
             }
             else if(altPreMultAlphaShader)
             {
                 effect.CurrentTechnique = effect.Techniques["AltNormalMappedPreMultAlpha"];
-                effect.Parameters["DiffuseTexture"].SetValue(diffuse);
+                effect.Parameters["DiffuseTexture"].Set(diffuse);
             }
             else if (greyFlatShader)
             {
                 effect.CurrentTechnique = effect.Techniques["GreyFlat"];
-                effect.Parameters["DiffuseTexture"].SetValue(diffuse);
-                effect.Parameters["Grey"].SetValue(grey);
+                effect.Parameters["DiffuseTexture"].Set(diffuse);
+                effect.Parameters["Grey"].Set(grey);
             }
             else
             {
@@ -302,7 +302,7 @@ namespace Boku.UI2D
                         else
                         {
                             effect.CurrentTechnique = effect.Techniques["NormalMappedNoZWithOverlay"];
-                            effect.Parameters["OverlayTexture"].SetValue(overlayTexture);
+                            effect.Parameters["OverlayTexture"].Set(overlayTexture);
                         }
                     }
                     else
@@ -314,21 +314,21 @@ namespace Boku.UI2D
                         else
                         {
                             effect.CurrentTechnique = effect.Techniques["NormalMappedWithOverlay"];
-                            effect.Parameters["OverlayTexture"].SetValue(overlayTexture);
+                            effect.Parameters["OverlayTexture"].Set(overlayTexture);
                         }
                     }
-                    effect.Parameters["DiffuseTexture"].SetValue(diffuse);
+                    effect.Parameters["DiffuseTexture"].Set(diffuse);
                 }
             }
 
-            effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldMatrix * camera.ViewProjectionMatrix);
+            effect.Parameters["WorldMatrix"].Set(worldMatrix);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldMatrix * camera.ViewProjectionMatrix);
 
-            effect.Parameters["Alpha"].SetValue(Alpha);
-            effect.Parameters["DiffuseColor"].SetValue(baseColor);
-            effect.Parameters["SpecularColor"].SetValue(specularColor);
-            effect.Parameters["SpecularPower"].SetValue(specularPower);
-            effect.Parameters["NormalMap"].SetValue(normalMap);
+            effect.Parameters["Alpha"].Set(Alpha);
+            effect.Parameters["DiffuseColor"].Set(baseColor);
+            effect.Parameters["SpecularColor"].Set(specularColor);
+            effect.Parameters["SpecularPower"].Set(specularPower);
+            effect.Parameters["NormalMap"].Set(normalMap);
 
             geometry.Render(effect);
 

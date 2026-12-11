@@ -259,13 +259,13 @@ namespace Boku
                 Matrix projMatrix = camera.ProjectionMatrix;
 
                 Matrix worldViewProjMatrix = shared.worldMatrix * viewMatrix * projMatrix;
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(shared.worldMatrix);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(shared.worldMatrix);
 
-                effect.Parameters["LightTexture"].SetValue(texture);
+                effect.Parameters["LightTexture"].Set(texture);
 
-                effect.Parameters["Color"].SetValue(diffuse);
-                effect.Parameters["TextureOffset"].SetValue(shared.TextureOffset);
+                effect.Parameters["Color"].Set(diffuse);
+                effect.Parameters["TextureOffset"].Set(shared.TextureOffset);
 
                 device.VertexDeclaration = decl;
                 device.Vertices[0].SetSource(vbuf, 0, stride);

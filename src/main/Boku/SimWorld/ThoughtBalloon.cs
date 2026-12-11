@@ -325,14 +325,14 @@ namespace Boku
                     Effect effect = ThoughtBalloonManager.Effect;
 
                     Matrix worldViewProjMatrix = world * camera.ViewMatrix * camera.ProjectionMatrix;
-                    effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                    effect.Parameters["WorldMatrix"].SetValue(world);
+                    effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                    effect.Parameters["WorldMatrix"].Set(world);
 
-                    effect.Parameters["ContentTexture"].SetValue(contentTexture);
+                    effect.Parameters["ContentTexture"].Set(contentTexture);
 
-                    effect.Parameters["Size"].SetValue(size);
-                    effect.Parameters["Alpha"].SetValue(alpha);
-                    effect.Parameters["BorderColor"].SetValue(color);
+                    effect.Parameters["Size"].Set(size);
+                    effect.Parameters["Alpha"].Set(alpha);
+                    effect.Parameters["BorderColor"].Set(color);
 
                     device.SetVertexBuffer(vbuf);
                     device.Indices = UI2D.Shared.QuadIndexBuff;

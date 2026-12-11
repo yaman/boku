@@ -93,13 +93,13 @@ namespace Boku.SimWorld
             rightDir *= scale;
             upDir *= scale / camera.AspectRatio;
 
-            effect.Parameters["ViewDir"].SetValue(viewDir);
-            effect.Parameters["UpDir"].SetValue(upDir);
-            effect.Parameters["RightDir"].SetValue(rightDir);
-            effect.Parameters["Eye"].SetValue(camera.ActualFrom);
+            effect.Parameters["ViewDir"].Set(viewDir);
+            effect.Parameters["UpDir"].Set(upDir);
+            effect.Parameters["RightDir"].Set(rightDir);
+            effect.Parameters["Eye"].Set(camera.ActualFrom);
 
-            effect.Parameters["DomeCenter"].SetValue(Center);
-            effect.Parameters["DomeRadius"].SetValue(Radius);
+            effect.Parameters["DomeCenter"].Set(Center);
+            effect.Parameters["DomeRadius"].Set(Radius);
 
             if (Terrain.Current.SkyTransitioning)
             {
@@ -115,11 +115,11 @@ namespace Boku.SimWorld
                 }
 
                 //apply a lerped gradient
-                effect.Parameters["Color0"].SetValue(currentGradient[0]);
-                effect.Parameters["Color1"].SetValue(currentGradient[1]);
-                effect.Parameters["Color2"].SetValue(currentGradient[2]);
-                effect.Parameters["Color3"].SetValue(currentGradient[3]);
-                effect.Parameters["Color4"].SetValue(currentGradient[4]);
+                effect.Parameters["Color0"].Set(currentGradient[0]);
+                effect.Parameters["Color1"].Set(currentGradient[1]);
+                effect.Parameters["Color2"].Set(currentGradient[2]);
+                effect.Parameters["Color3"].Set(currentGradient[3]);
+                effect.Parameters["Color4"].Set(currentGradient[4]);
             }
             else
             {
@@ -131,11 +131,11 @@ namespace Boku.SimWorld
                     currentGradient[i] = gradient[i];
                 }
 
-                effect.Parameters["Color0"].SetValue(currentGradient[0]);
-                effect.Parameters["Color1"].SetValue(currentGradient[1]);
-                effect.Parameters["Color2"].SetValue(currentGradient[2]);
-                effect.Parameters["Color3"].SetValue(currentGradient[3]);
-                effect.Parameters["Color4"].SetValue(currentGradient[4]);
+                effect.Parameters["Color0"].Set(currentGradient[0]);
+                effect.Parameters["Color1"].Set(currentGradient[1]);
+                effect.Parameters["Color2"].Set(currentGradient[2]);
+                effect.Parameters["Color3"].Set(currentGradient[3]);
+                effect.Parameters["Color4"].Set(currentGradient[4]);
             }
 
             if (effects)

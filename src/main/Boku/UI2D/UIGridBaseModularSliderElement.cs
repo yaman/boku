@@ -416,17 +416,17 @@ namespace Boku.UI2D
         public override void Render(Camera camera)
         {
             effect.CurrentTechnique = effect.Techniques["NormalMappedWithEnv"];
-            effect.Parameters["DiffuseTexture"].SetValue(diffuse);
+            effect.Parameters["DiffuseTexture"].Set(diffuse);
 
-            effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldMatrix * camera.ViewProjectionMatrix);
+            effect.Parameters["WorldMatrix"].Set(worldMatrix);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldMatrix * camera.ViewProjectionMatrix);
 
-            effect.Parameters["Alpha"].SetValue(Alpha);
-            effect.Parameters["DiffuseColor"].SetValue(new Vector4(dim, dim, dim, 1.0f));
-            effect.Parameters["SpecularColor"].SetValue(specularColor);
-            effect.Parameters["SpecularPower"].SetValue(specularPower);
+            effect.Parameters["Alpha"].Set(Alpha);
+            effect.Parameters["DiffuseColor"].Set(new Vector4(dim, dim, dim, 1.0f));
+            effect.Parameters["SpecularColor"].Set(specularColor);
+            effect.Parameters["SpecularPower"].Set(specularPower);
 
-            effect.Parameters["NormalMap"].SetValue(normalMap);
+            effect.Parameters["NormalMap"].Set(normalMap);
 
             geometry.Render(effect);
 

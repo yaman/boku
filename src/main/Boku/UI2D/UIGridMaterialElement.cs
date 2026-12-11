@@ -169,12 +169,12 @@ namespace Boku.UI2D
 
             Matrix worldViewProjMatrix = world * cam.ViewProjectionMatrix;
 
-            terrain.ParameterColor(Terrain.EffectParams.WorldMatrix).SetValue(worldMatrix);
-            terrain.ParameterColor(Terrain.EffectParams.WorldViewProjMatrix).SetValue(worldViewProjMatrix);
-            terrain.ParameterColor(Terrain.EffectParams.WarpCenter).SetValue(Vector4.Zero);
-            terrain.ParameterEdit(Terrain.EffectParams.WorldMatrix).SetValue(worldMatrix);
-            terrain.ParameterEdit(Terrain.EffectParams.WorldViewProjMatrix).SetValue(worldViewProjMatrix);
-            terrain.ParameterEdit(Terrain.EffectParams.WarpCenter).SetValue(Vector4.Zero);
+            terrain.ParameterColor(Terrain.EffectParams.WorldMatrix).Set(worldMatrix);
+            terrain.ParameterColor(Terrain.EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
+            terrain.ParameterColor(Terrain.EffectParams.WarpCenter).Set(Vector4.Zero);
+            terrain.ParameterEdit(Terrain.EffectParams.WorldMatrix).Set(worldMatrix);
+            terrain.ParameterEdit(Terrain.EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
+            terrain.ParameterEdit(Terrain.EffectParams.WarpCenter).Set(Vector4.Zero);
 
 #if NETFX_CORE || KODU_MAC
                 // Note: Indexing into shaders doesn't work with MG.  Apparently it
@@ -188,51 +188,51 @@ namespace Boku.UI2D
                 var lightNum = Boku.Fx.Luz.Count;
                 if (lightNum > 6)
                 {
-                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(4);
-                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(4);
+                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(4);
+                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(4);
                 }
                 else if (lightNum > 4)
                 {
-                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(3);
-                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(3);
+                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(3);
+                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(3);
                 }
                 else if (lightNum > 2)
                 {
-                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(2);
-                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(2);
+                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(2);
+                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(2);
                 }
                 else if (lightNum > 0)
                 {
-                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(1);
-                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(1);
+                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(1);
+                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(1);
                 }
                 else
                 {
-                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(0);
-                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(0);
+                    terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(0);
+                    terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(0);
                 }
 
                 //Select the PS
-                terrain.ParameterColor(Terrain.EffectParams.PSIndex).SetValue(0);
-                terrain.ParameterEdit(Terrain.EffectParams.PSIndex).SetValue(0);
+                terrain.ParameterColor(Terrain.EffectParams.PSIndex).Set(0);
+                terrain.ParameterEdit(Terrain.EffectParams.PSIndex).Set(0);
             }
             else // Shader Model v3
             {
                 //SM3 only uses one VS
-                terrain.ParameterColor(Terrain.EffectParams.VSIndex).SetValue(5);
-                terrain.ParameterEdit(Terrain.EffectParams.VSIndex).SetValue(5);
+                terrain.ParameterColor(Terrain.EffectParams.VSIndex).Set(5);
+                terrain.ParameterEdit(Terrain.EffectParams.VSIndex).Set(5);
 
                 //Select the PS
-                terrain.ParameterColor(Terrain.EffectParams.PSIndex).SetValue(2);
-                terrain.ParameterEdit(Terrain.EffectParams.PSIndex).SetValue(2);
+                terrain.ParameterColor(Terrain.EffectParams.PSIndex).Set(2);
+                terrain.ParameterEdit(Terrain.EffectParams.PSIndex).Set(2);
             }
 #endif
 
             if (MaterialPicker.FabricMode)
             {
                 var cubeSize = 1f;
-                terrain.ParameterColor(Terrain.EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
-                terrain.ParameterEdit(Terrain.EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
+                terrain.ParameterColor(Terrain.EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
+                terrain.ParameterEdit(Terrain.EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
 
                 #region Fabric
                 device.SetVertexBuffer(vBuff_FA);
@@ -281,8 +281,8 @@ namespace Boku.UI2D
             {
                 #region Cube
                 var cubeSize = 1.0f;
-                terrain.ParameterColor(Terrain.EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
-                terrain.ParameterEdit(Terrain.EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
+                terrain.ParameterColor(Terrain.EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
+                terrain.ParameterEdit(Terrain.EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, cubeSize * 0.5f));
 
                 Tile.CheckIndices(new Point(32, 32));
 

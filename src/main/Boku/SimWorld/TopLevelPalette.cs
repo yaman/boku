@@ -331,19 +331,19 @@ namespace Boku
                 device.VertexDeclaration = decl;
 
                 // Render all passes.
-                effect.Parameters["FrameTexture"].SetValue(frameTexture);
-                effect.Parameters["ScreenTexture"].SetValue(screenTexture);
-                effect.Parameters["IconTexture"].SetValue(iconTexture);
+                effect.Parameters["FrameTexture"].Set(frameTexture);
+                effect.Parameters["ScreenTexture"].Set(screenTexture);
+                effect.Parameters["IconTexture"].Set(iconTexture);
 
-                effect.Parameters["Alpha"].SetValue(Alpha);
+                effect.Parameters["Alpha"].Set(Alpha);
 
                 effect.CurrentTechnique = effect.Techniques["Normal"];
 
-                effect.Parameters["NumIcons"].SetValue((float)numIcons);
+                effect.Parameters["NumIcons"].Set((float)numIcons);
 
                 for (int i = 0; i < numIcons; i++)
                 {
-                    effect.Parameters["Color" + i.ToString()].SetValue(color[i]);
+                    effect.Parameters["Color" + i.ToString()].Set(color[i]);
                 }
 
                 effect.Begin();

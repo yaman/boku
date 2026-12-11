@@ -78,8 +78,8 @@ namespace Boku.Input
         {
             get
             {
-#if NETFX_CORE
-                Debug.Assert(false, "Do we need this?  Can we always just look for Shift being pressed?");
+#if NETFX_CORE || KODU_SKIA
+                // Console.CapsLock is Windows-only.
                 return false;
 #else
                 return Console.CapsLock;
@@ -90,8 +90,8 @@ namespace Boku.Input
         {
             get
             {
-#if NETFX_CORE
-                Debug.Assert(false, "No clue here...");
+#if NETFX_CORE || KODU_SKIA
+                // Console.NumberLock is Windows-only.
                 return false;
 #else
                 return Console.NumberLock;

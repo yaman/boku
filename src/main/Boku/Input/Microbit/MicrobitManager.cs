@@ -226,6 +226,12 @@ namespace Boku.Input
                 return 0;
             }
 
+#if KODU_SKIA
+            // micro:bit detection depends on Windows WMI and COM port
+            // enumeration.  There is no equivalent on macOS, and System.Management
+            // throws PlatformNotSupportedException on a background thread.
+            return 0;
+#else
             int prevDeviceCount = Microbits.Count;
 
             ReleaseDevices();
@@ -307,6 +313,7 @@ namespace Boku.Input
             }
 
             return deviceCount;
+#endif
         }
 
         /// <summary>

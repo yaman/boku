@@ -61,7 +61,7 @@ namespace Boku.Fx
                 -max.X, // x offset
                 min.Y); // y offset
 
-            effect.Parameters["UvToPos"].SetValue(uvToPos);
+            effect.Parameters["UvToPos"].Set(uvToPos);
 
         }   // end of BaseFilter SetUvToPos()
 
@@ -99,9 +99,9 @@ namespace Boku.Fx
             // Store away the current channels.
 
 
-            effect.Parameters["SourceTexture"].SetValue(source);
-            effect.Parameters["Color"].SetValue(color);
-            effect.Parameters["Alpha"].SetValue(alpha);
+            effect.Parameters["SourceTexture"].Set(source);
+            effect.Parameters["Color"].Set(color);
+            effect.Parameters["Alpha"].Set(alpha);
 
             effect.CurrentTechnique = effect.Techniques["Edit"];
 

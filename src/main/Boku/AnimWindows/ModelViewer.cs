@@ -377,10 +377,10 @@ namespace Xclna.Xna.Animation
                 foreach (Effect ef in mesh.Effects)
                 {
                     effects.Add(ef);
-                    ef.Parameters["View"].SetValue(cam.View);
-                    ef.Parameters["EyePosition"].SetValue(Matrix.Invert(cam.View).Translation);
-                    ef.Parameters["Projection"].SetValue(cam.Projection);
-                    ef.Parameters["World"].SetValue(cam.ModelWorld);
+                    ef.Parameters["View"].Set(cam.View);
+                    ef.Parameters["EyePosition"].Set(Matrix.Invert(cam.View).Translation);
+                    ef.Parameters["Projection"].Set(cam.Projection);
+                    ef.Parameters["World"].Set(cam.ModelWorld);
 
                     if (ef is BasicPaletteEffect)
                     {
@@ -433,9 +433,9 @@ namespace Xclna.Xna.Animation
                 animator.World = cam.ModelWorld;
                 foreach (Effect effect in effects)
                 {
-                    effect.Parameters["View"].SetValue(cam.View);
-                    effect.Parameters["EyePosition"].SetValue(Matrix.Invert(cam.View).Translation);
-                    effect.Parameters["Projection"].SetValue(cam.Projection);
+                    effect.Parameters["View"].Set(cam.View);
+                    effect.Parameters["EyePosition"].Set(Matrix.Invert(cam.View).Translation);
+                    effect.Parameters["Projection"].Set(cam.Projection);
                 }
             }
             base.Update(gameTime);

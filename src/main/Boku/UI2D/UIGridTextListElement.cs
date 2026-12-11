@@ -384,18 +384,18 @@ namespace Boku.UI2D
             else
             {
                 effect.CurrentTechnique = effect.Techniques["NormalMapped"];
-                effect.Parameters["DiffuseTexture"].SetValue(diffuse);
+                effect.Parameters["DiffuseTexture"].Set(diffuse);
             }
 
-            effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldMatrix * camera.ViewProjectionMatrix);
+            effect.Parameters["WorldMatrix"].Set(worldMatrix);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldMatrix * camera.ViewProjectionMatrix);
 
-            effect.Parameters["Alpha"].SetValue(BaseColor.W);
-            effect.Parameters["DiffuseColor"].SetValue(baseColor);
-            effect.Parameters["SpecularColor"].SetValue(specularColor);
-            effect.Parameters["SpecularPower"].SetValue(specularPower);
+            effect.Parameters["Alpha"].Set(BaseColor.W);
+            effect.Parameters["DiffuseColor"].Set(baseColor);
+            effect.Parameters["SpecularColor"].Set(specularColor);
+            effect.Parameters["SpecularPower"].Set(specularPower);
 
-            effect.Parameters["NormalMap"].SetValue(normalMap);
+            effect.Parameters["NormalMap"].Set(normalMap);
 
             geometry.Render(effect);
 

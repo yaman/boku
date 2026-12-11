@@ -48,6 +48,76 @@ namespace Boku.SimWorld
 
         private List<Matrix[]> restPalettes = new List<Matrix[]>();
 
+        // The skinning shaders declare MatrixPalette[15] / RestPalette[15].
+        // MonoGame leaves array slots past the animation palette untouched, and a
+        // zero RestPalette makes skinned meshes explode.  Always hand the effect a
+        // full 15-entry palette (identity for unused bones).
+        private const int MaxSkinBones = 15;
+        private static readonly Matrix[] skinPaletteScratch = new Matrix[MaxSkinBones];
+        private static readonly Matrix[] identityPalette = MakeIdentityPalette();
+        private static Matrix[] MakeIdentityPalette()
+        {
+            Matrix[] palette = new Matrix[MaxSkinBones];
+            for (int i = 0; i < palette.Length; ++i)
+            {
+                palette[i] = Matrix.Identity;
+            }
+            return palette;
+        }
+        private static Matrix[] PadSkinPalette(Matrix[] palette)
+        {
+            if (palette == null)
+            {
+                return identityPalette;
+            }
+            int count = Math.Min(palette.Length, MaxSkinBones);
+            Array.Copy(palette, skinPaletteScratch, count);
+            for (int i = count; i < MaxSkinBones; ++i)
+            {
+                skinPaletteScratch[i] = Matrix.Identity;
+            }
+            return skinPaletteScratch;
+        }
+
+        private static bool HasBlendWeights(VertexElement[] elements)
+        {
+            for (int i = 0; i < elements.Length; ++i)
+            {
+                if (elements[i].VertexElementUsage == VertexElementUsage.BlendWeight)
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Wind techniques run vertices through the skinning palette.  Models with
+        /// no animator, or with no blend data, get garbage geometry (trees exploding,
+        /// flowers lying down).  Use the same technique without the wind extension.
+        /// </summary>
+        private static EffectTechnique FallBackFromWind(EffectTechnique technique, Effect effect, ModelMeshPart part, bool hasAnimator)
+        {
+            string name = technique.Name;
+            if (!name.Contains("WithWind"))
+            {
+                return technique;
+            }
+
+            VertexElement[] elements = part.VertexBuffer.VertexDeclaration.GetVertexElements();
+#if !KODU_SKIA
+            if (elements.Length >= 4 && HasBlendWeights(elements) && hasAnimator)
+            {
+                return technique;
+            }
+#endif
+
+            int index = name.IndexOf("WithWind");
+            string fallback = name.Remove(index, 8);
+            EffectTechnique simpler = effect.Techniques[fallback];
+            return simpler ?? technique;
+        }
+
         private BoundingBox boundingBox;
         private BoundingSphere boundingSphere;
 
@@ -361,12 +431,18 @@ namespace Boku.SimWorld
                 ModelMesh mesh = model.Meshes[i];
                 List<PartInfo> list = meshInfoList[i];
 
-                if (animator != null && animator.Palette != null)
-                {
-                    Parameter(EffectParams.MatrixPalette).Set(animator.Palette);
-                    Matrix[] restPalette = RestPalettes[lod];
-                    Parameter(EffectParams.RestPalette).Set(restPalette);
-                }
+                Matrix[] restPalette = (animator != null && animator.Palette != null) ? RestPalettes[lod] : null;
+#if KODU_SKIA
+                // MonoGame's animated skinning palette is not reliable on this
+                // port (bot wings stretch across the world).  Use the bind pose
+                // until the animated palette is fixed.
+                Parameter(EffectParams.MatrixPalette).Set(PadSkinPalette(restPalette));
+#else
+                Parameter(EffectParams.MatrixPalette).Set(PadSkinPalette(animator != null ? animator.Palette : null));
+#endif
+                // Wind techniques also sample the skinning palette; models without
+                // an animator still need identity matrices instead of zeros.
+                Parameter(EffectParams.RestPalette).Set(PadSkinPalette(restPalette));
 
                 ShaderGlobals.SetUpWind(rootToWorld);
                 Parameter(EffectParams.WorldMatrix).Set(rootToWorld);
@@ -446,16 +522,7 @@ namespace Boku.SimWorld
                             // HACKHACK  XNA 4 is much pickier than XNA 3.1 about having valid data for
                             // all vertex shader inputs.  So, if we find a case where we don't have the 
                             // correct inputs, fall back to something simpler.
-                            if (Effect.CurrentTechnique.Name.Contains("WithWind"))
-                            {
-                                VertexElement[] elements = part.VertexBuffer.VertexDeclaration.GetVertexElements();
-                                if (elements.Length < 4)
-                                {
-                                    int index = Effect.CurrentTechnique.Name.IndexOf("WithWind");
-                                    string technique = Effect.CurrentTechnique.Name.Remove(index, 8);
-                                    Effect.CurrentTechnique = Effect.Techniques[technique];
-                                }
-                            }
+                            Effect.CurrentTechnique = FallBackFromWind(Effect.CurrentTechnique, Effect, part, animator != null);
 
                             // HACKHACK More working around mismatched vertex decls vs shaders.
                             // In this case "WithSkinning" techniques are being used but the vertex decls
@@ -859,16 +926,27 @@ namespace Boku.SimWorld
                             if (pack.animator != lastAnim)
                             {
                                 EffectCache effectCache = pack.model.effectCache;
-                                effectCache.Parameter((int)EffectParams.MatrixPalette).SetValue(
-                                    pack.animator.Palette);
-                                if (pack.lod > 0)
-                                {
-                                    effectCache.Parameter((int)EffectParams.RestPalette).SetValue(
-                                        pack.model.restPalettes[pack.lod]);
-                                }
+#if KODU_SKIA
+                                // Bind pose; see FBXModel.Render.
+                                effectCache.Parameter((int)EffectParams.MatrixPalette).Set(
+                                    PadSkinPalette(pack.model.restPalettes[pack.lod]));
+#else
+                                effectCache.Parameter((int)EffectParams.MatrixPalette).Set(
+                                    PadSkinPalette(pack.animator.Palette));
+#endif
+                                effectCache.Parameter((int)EffectParams.RestPalette).Set(
+                                    PadSkinPalette(pack.model.restPalettes[pack.lod]));
 
                                 lastAnim = pack.animator;
                             }
+                        }
+                        else
+                        {
+                            // Wind models have no animator but their vertex shader
+                            // still reads the palette; identity keeps them intact.
+                            EffectCache effectCache = pack.model.effectCache;
+                            effectCache.Parameter((int)EffectParams.MatrixPalette).Set(PadSkinPalette(null));
+                            effectCache.Parameter((int)EffectParams.RestPalette).Set(PadSkinPalette(null));
                         }
 
 
@@ -1000,16 +1078,7 @@ namespace Boku.SimWorld
             // HACKHACK  XNA 4 is much pickier than XNA 3.1 about having valid data for
             // all vertex shader inputs.  So, if we find a case where we don't have the 
             // correct inputs, fall back to something simpler.
-            if (Effect.CurrentTechnique.Name.Contains("WithWind"))
-            {
-                VertexElement[] elements = part.VertexBuffer.VertexDeclaration.GetVertexElements();
-                if (elements.Length < 4)
-                {
-                    int index = Effect.CurrentTechnique.Name.IndexOf("WithWind");
-                    string technique = Effect.CurrentTechnique.Name.Remove(index, 8);
-                    Effect.CurrentTechnique = Effect.Techniques[technique];
-                }
-            }
+            Effect.CurrentTechnique = FallBackFromWind(Effect.CurrentTechnique, Effect, part, pack.animator != null);
 
             set.Setup(pack.diffuseColor, pack.lod);
             //StopTimer(parmTime);
@@ -1104,16 +1173,7 @@ namespace Boku.SimWorld
             // HACKHACK  XNA 4 is much pickier than XNA 3.1 about having valid data for
             // all vertex shader inputs.  So, if we find a case where we don't have the 
             // correct inputs, fall back to something simpler.
-            if (Effect.CurrentTechnique.Name.Contains("WithWind"))
-            {
-                VertexElement[] elements = part.VertexBuffer.VertexDeclaration.GetVertexElements();
-                if (elements.Length < 4)
-                {
-                    int index = Effect.CurrentTechnique.Name.IndexOf("WithWind");
-                    string technique = Effect.CurrentTechnique.Name.Remove(index, 8);
-                    Effect.CurrentTechnique = Effect.Techniques[technique];
-                }
-            }
+            Effect.CurrentTechnique = FallBackFromWind(Effect.CurrentTechnique, Effect, part, pack.animator != null);
 
             // HACKHACK More working around mismatched vertex decls vs shaders.
             // In this case "WithSkinning" techniques are being used but the vertex decls

@@ -39,8 +39,8 @@ namespace Boku.Fx
 
             SetUvToPos();
 
-            effect.Parameters["ThresholdValue"].SetValue(threshold);
-            effect.Parameters["SourceTexture"].SetValue(source);
+            effect.Parameters["ThresholdValue"].Set(threshold);
+            effect.Parameters["SourceTexture"].Set(source);
 
             effect.CurrentTechnique = effect.Techniques["Threshold"];
 

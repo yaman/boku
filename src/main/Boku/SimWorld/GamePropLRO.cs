@@ -36,7 +36,7 @@ namespace Boku.SimWorld
 
             Matrix viewProjMatrix = camera.ViewMatrix * camera.ProjectionMatrix;
 
-            effect.Parameters["Shininess"].SetValue(1.0f);
+            effect.Parameters["Shininess"].Set(1.0f);
 
             for (int i = 0; i < model.Meshes.Count; i++)
             {
@@ -46,8 +46,8 @@ namespace Boku.SimWorld
                 Matrix boneWorldMatrix = mesh.ParentBone.Transform * worldMatrix;
                 Matrix worldViewProjMatrix = boneWorldMatrix * viewProjMatrix;
 
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(boneWorldMatrix);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(boneWorldMatrix);
 
                 device.Indices = mesh.IndexBuffer;
 
@@ -67,28 +67,28 @@ namespace Boku.SimWorld
 
                         // Apply part info params.
                         PartInfo partInfo = (PartInfo)list[j];
-                        effect.Parameters["SpecularColor"].SetValue(partInfo.SpecularColor);
-                        effect.Parameters["EmissiveColor"].SetValue(partInfo.EmissiveColor);
-                        effect.Parameters["SpecularPower"].SetValue(partInfo.SpecularPower);
+                        effect.Parameters["SpecularColor"].Set(partInfo.SpecularColor);
+                        effect.Parameters["EmissiveColor"].Set(partInfo.EmissiveColor);
+                        effect.Parameters["SpecularPower"].Set(partInfo.SpecularPower);
 
                         if (partInfo.DiffuseTexture == null)
                         {
                             // Only tint white parts...
                             if (partInfo.DiffuseColor == new Vector4(1.0f))
                             {
-                                effect.Parameters["DiffuseColor"].SetValue(RenderColor);
+                                effect.Parameters["DiffuseColor"].Set(RenderColor);
                             }
                             else
                             {
-                                effect.Parameters["DiffuseColor"].SetValue(partInfo.DiffuseColor);
+                                effect.Parameters["DiffuseColor"].Set(partInfo.DiffuseColor);
                             }
                             effect.CurrentTechnique = effect.Techniques["NonTexturedColorPass"];
                         }
                         else
                         {
-                            effect.Parameters["DiffuseColor"].SetValue(partInfo.DiffuseColor);
+                            effect.Parameters["DiffuseColor"].Set(partInfo.DiffuseColor);
                             effect.CurrentTechnique = effect.Techniques["TexturedColorPass"];
-                            effect.Parameters["DiffuseTexture"].SetValue(partInfo.DiffuseTexture);
+                            effect.Parameters["DiffuseTexture"].Set(partInfo.DiffuseTexture);
                         }
 
                         effect.CommitChanges();

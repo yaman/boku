@@ -58,7 +58,9 @@ namespace System.Windows.Forms
 
     public static class Application
     {
-        public static void Exit() { }
+        private static volatile bool exitRequested;
+        public static bool ExitRequested { get { return exitRequested; } }
+        public static void Exit() { exitRequested = true; }
         public static void Run(Form form) { }
         public static void DoEvents() { }
     }

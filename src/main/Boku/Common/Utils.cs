@@ -99,8 +99,8 @@ namespace Boku.Common
             Matrix projMatrix = camera.ProjectionMatrix;
 
             Matrix worldViewProjMatrix = worldMatrix * viewMatrix * projMatrix;
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-            effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+            effect.Parameters["WorldMatrix"].Set(worldMatrix);
 
             // Create the vertices.
             UtilsVertex[] verts = new UtilsVertex[2];
@@ -148,8 +148,8 @@ namespace Boku.Common
                 Matrix projMatrix = camera.ProjectionMatrix;
 
                 Matrix worldViewProjMatrix = localToWorld * viewMatrix * projMatrix;
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(localToWorld);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(localToWorld);
 
                 // Create the vertices.
                 if (vertsScratch.Length < pts.Count)
@@ -203,8 +203,8 @@ namespace Boku.Common
                 Matrix projMatrix = camera.ProjectionMatrix;
 
                 Matrix worldViewProjMatrix = localToWorld * viewMatrix * projMatrix;
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(localToWorld);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(localToWorld);
 
                 // Create the vertices.
                 if (vertsScratch.Length < pts.Count)
@@ -257,8 +257,8 @@ namespace Boku.Common
             Matrix projMatrix = camera.ProjectionMatrix;
 
             Matrix worldViewProjMatrix = viewMatrix * projMatrix;
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-            effect.Parameters["WorldMatrix"].SetValue(Matrix.Identity);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+            effect.Parameters["WorldMatrix"].Set(Matrix.Identity);
 
             effect.CurrentTechnique = effect.Techniques["VtxColor"];
 
@@ -287,8 +287,8 @@ namespace Boku.Common
                 Matrix projMatrix = camera.ProjectionMatrix;
 
                 Matrix worldViewProjMatrix = localToWorld * viewMatrix * projMatrix;
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(localToWorld);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(localToWorld);
 
                 int numSegs = pts.Count / 2;
                 int numTris = numSegs * 2;
@@ -297,15 +297,15 @@ namespace Boku.Common
 
                 effect.CurrentTechnique = effect.Techniques["RunwayAlphaBack"];
 
-                effect.Parameters["RunCount"].SetValue(5.0f);
-                effect.Parameters["RunPhase"].SetValue(0.0f);
-                effect.Parameters["RunEndColor"].SetValue(Vector4.UnitW);
-                effect.Parameters["Ramps"].SetValue(white);
+                effect.Parameters["RunCount"].Set(5.0f);
+                effect.Parameters["RunPhase"].Set(0.0f);
+                effect.Parameters["RunEndColor"].Set(Vector4.UnitW);
+                effect.Parameters["Ramps"].Set(white);
 
                 Vector2 runSkinny = new Vector2(
                     1.0f / camera.Resolution.X,
                     1.0f / camera.Resolution.Y) * 1.0f;
-                effect.Parameters["RunWidth"].SetValue(runSkinny);
+                effect.Parameters["RunWidth"].Set(runSkinny);
 
                 ShaderGlobals.FixExplicitBloom(0.0f);
 
@@ -313,15 +313,15 @@ namespace Boku.Common
 
                 effect.CurrentTechnique = effect.Techniques["RunwayAlpha"];
 
-                effect.Parameters["RunCount"].SetValue(1.666f);
-                effect.Parameters["RunPhase"].SetValue(0.0f);
-                effect.Parameters["RunEndColor"].SetValue(color);
-                effect.Parameters["Ramps"].SetValue(white);
+                effect.Parameters["RunCount"].Set(1.666f);
+                effect.Parameters["RunPhase"].Set(0.0f);
+                effect.Parameters["RunEndColor"].Set(color);
+                effect.Parameters["Ramps"].Set(white);
 
                 Vector2 runWidth = new Vector2(
                     1.0f / camera.Resolution.X,
                     1.0f / camera.Resolution.Y) * 4.0f;
-                effect.Parameters["RunWidth"].SetValue(runWidth);
+                effect.Parameters["RunWidth"].Set(runWidth);
 
                 DrawPrimRunwayVerts(numTris);
 
@@ -350,13 +350,13 @@ namespace Boku.Common
             Matrix projMatrix = camera.ProjectionMatrix;
 
             Matrix worldViewProjMatrix = viewMatrix * projMatrix;
-            effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-            effect.Parameters["WorldMatrix"].SetValue(Matrix.Identity);
+            effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+            effect.Parameters["WorldMatrix"].Set(Matrix.Identity);
 
-            effect.Parameters["RunCount"].SetValue(0.666f);
-            effect.Parameters["RunPhase"].SetValue(phase);
-            effect.Parameters["RunEndColor"].SetValue(colorOff);
-            effect.Parameters["Ramps"].SetValue(ramps);
+            effect.Parameters["RunCount"].Set(0.666f);
+            effect.Parameters["RunPhase"].Set(phase);
+            effect.Parameters["RunEndColor"].Set(colorOff);
+            effect.Parameters["Ramps"].Set(ramps);
 
             DrawPrimRunwayVerts(numTris);
 
@@ -367,7 +367,7 @@ namespace Boku.Common
             Vector2 runWidth = new Vector2(
                 1.0f / camera.Resolution.X,
                 1.0f / camera.Resolution.Y) * 4.0f;
-            effect.Parameters["RunWidth"].SetValue(runWidth);
+            effect.Parameters["RunWidth"].Set(runWidth);
 
             DrawPrimRunwayVerts(numTris);
 

@@ -7,7 +7,7 @@ namespace Boku
     {
         public static Version ThisVersion = new Version(1, 6, 18, 0);
         public static string UpdateCode = "";
-        public static string CurrentKCodeVersion = "9";
+        public static string CurrentKCodeVersion = "10";
         public static CmdLine CmdLine;
         public static SiteOptions SiteOptions;
         public static string MicrobitCmdLine = null;

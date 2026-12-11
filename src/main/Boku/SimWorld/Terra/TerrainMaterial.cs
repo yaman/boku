@@ -461,27 +461,27 @@ namespace Boku.SimWorld.Terra
         {
             if (forUI)
             {
-                ParameterColor(EffectParams.BotUVWToUV).SetValue(UIBotUVWToUV);
-                ParameterColor(EffectParams.TopUVWToUV).SetValue(UITopUVWToUV);
-                ParameterEdit(EffectParams.BotUVWToUV).SetValue(UIBotUVWToUV);
-                ParameterEdit(EffectParams.TopUVWToUV).SetValue(UITopUVWToUV);
+                ParameterColor(EffectParams.BotUVWToUV).Set(UIBotUVWToUV);
+                ParameterColor(EffectParams.TopUVWToUV).Set(UITopUVWToUV);
+                ParameterEdit(EffectParams.BotUVWToUV).Set(UIBotUVWToUV);
+                ParameterEdit(EffectParams.TopUVWToUV).Set(UITopUVWToUV);
             }
             else
             {
-                ParameterColor(EffectParams.BotUVWToUV).SetValue(BotUVWToUV);
-                ParameterColor(EffectParams.TopUVWToUV).SetValue(TopUVWToUV);
-                ParameterEdit(EffectParams.BotUVWToUV).SetValue(BotUVWToUV);
-                ParameterEdit(EffectParams.TopUVWToUV).SetValue(TopUVWToUV);
+                ParameterColor(EffectParams.BotUVWToUV).Set(BotUVWToUV);
+                ParameterColor(EffectParams.TopUVWToUV).Set(TopUVWToUV);
+                ParameterEdit(EffectParams.BotUVWToUV).Set(BotUVWToUV);
+                ParameterEdit(EffectParams.TopUVWToUV).Set(TopUVWToUV);
             }
 
             Setup(forUI);
         }
         public void SetupTop_FD(bool forUI)
         {
-            ParameterColor(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Top]);
-            ParameterColor(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Top]);
-            ParameterEdit(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Top]);
-            ParameterEdit(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Top]);
 
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
 
@@ -491,10 +491,10 @@ namespace Boku.SimWorld.Terra
         }
         public void SetupSides_FD(bool forUI)
         {
-            ParameterColor(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Front]);
-            ParameterColor(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Front]);
-            ParameterEdit(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Front]);
-            ParameterEdit(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Front]);
+            ParameterColor(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Front]);
+            ParameterColor(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Front]);
+            ParameterEdit(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Front]);
+            ParameterEdit(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Front]);
 
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
 
@@ -527,23 +527,23 @@ namespace Boku.SimWorld.Terra
         {
             if (forUI)
             {
-                ParameterEdit(EffectParams_FA.BotUVWToUV_FA).SetValue(UIBotUVWToUV[(int)Tile.Face.Top]);
-                ParameterEdit(EffectParams_FA.TopUVWToUV_FA).SetValue(UITopUVWToUV[(int)Tile.Face.Top]);
-                ParameterColor(EffectParams_FA.BotUVWToUV_FA).SetValue(UIBotUVWToUV[(int)Tile.Face.Top]);
-                ParameterColor(EffectParams_FA.TopUVWToUV_FA).SetValue(UITopUVWToUV[(int)Tile.Face.Top]);
+                ParameterEdit(EffectParams_FA.BotUVWToUV_FA).Set(UIBotUVWToUV[(int)Tile.Face.Top]);
+                ParameterEdit(EffectParams_FA.TopUVWToUV_FA).Set(UITopUVWToUV[(int)Tile.Face.Top]);
+                ParameterColor(EffectParams_FA.BotUVWToUV_FA).Set(UIBotUVWToUV[(int)Tile.Face.Top]);
+                ParameterColor(EffectParams_FA.TopUVWToUV_FA).Set(UITopUVWToUV[(int)Tile.Face.Top]);
             }
             else
             {
-                ParameterEdit(EffectParams_FA.BotUVWToUV_FA).SetValue(BotUVWToUV[(int)Tile.Face.Top]);
-                ParameterEdit(EffectParams_FA.TopUVWToUV_FA).SetValue(TopUVWToUV[(int)Tile.Face.Top]);
-                ParameterColor(EffectParams_FA.BotUVWToUV_FA).SetValue(BotUVWToUV[(int)Tile.Face.Top]);
-                ParameterColor(EffectParams_FA.TopUVWToUV_FA).SetValue(TopUVWToUV[(int)Tile.Face.Top]);
+                ParameterEdit(EffectParams_FA.BotUVWToUV_FA).Set(BotUVWToUV[(int)Tile.Face.Top]);
+                ParameterEdit(EffectParams_FA.TopUVWToUV_FA).Set(TopUVWToUV[(int)Tile.Face.Top]);
+                ParameterColor(EffectParams_FA.BotUVWToUV_FA).Set(BotUVWToUV[(int)Tile.Face.Top]);
+                ParameterColor(EffectParams_FA.TopUVWToUV_FA).Set(TopUVWToUV[(int)Tile.Face.Top]);
             }
 
-            ParameterEdit(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Top]);
-            ParameterEdit(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Top]);
-            ParameterColor(EffectParams.BotTex).SetValue(BotTex[(int)Tile.Face.Top]);
-            ParameterColor(EffectParams.TopTex).SetValue(TopTex[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams.BotTex).Set(BotTex[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams.TopTex).Set(TopTex[(int)Tile.Face.Top]);
 
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
             //Set address mode for texture samplers
@@ -558,41 +558,41 @@ namespace Boku.SimWorld.Terra
         /// </summary>
         public void Setup(bool forUI)
         {
-            ParameterEdit(EffectParams.BotBumpStrength).SetValue(
+            ParameterEdit(EffectParams.BotBumpStrength).Set(
                     new Vector4(BotBumpStrength * 2.0f,
                                 BotBumpStrength * -1.0f,
                                 2.0f,
                                 -1.0f));
-            ParameterEdit(EffectParams.TopBumpStrength).SetValue(
+            ParameterEdit(EffectParams.TopBumpStrength).Set(
                     new Vector4(TopBumpStrength * 2.0f,
                                 TopBumpStrength * -1.0f,
                                 2.0f,
                                 -1.0f));
-            ParameterEdit(EffectParams.BotColor).SetValue(Color);
-            ParameterEdit(EffectParams.BotGloss).SetValue(Gloss);
-            ParameterEdit(EffectParams.BotEmissive).SetValue(BotEmissive);
-            ParameterEdit(EffectParams.TopColor).SetValue(TopColor);
-            ParameterEdit(EffectParams.TopGloss).SetValue(TopGloss);
-            ParameterEdit(EffectParams.TopEmissive).SetValue(TopEmissive);
-            ParameterEdit(EffectParams.SpecularPower).SetValue(5.0f);
+            ParameterEdit(EffectParams.BotColor).Set(Color);
+            ParameterEdit(EffectParams.BotGloss).Set(Gloss);
+            ParameterEdit(EffectParams.BotEmissive).Set(BotEmissive);
+            ParameterEdit(EffectParams.TopColor).Set(TopColor);
+            ParameterEdit(EffectParams.TopGloss).Set(TopGloss);
+            ParameterEdit(EffectParams.TopEmissive).Set(TopEmissive);
+            ParameterEdit(EffectParams.SpecularPower).Set(5.0f);
 
-            ParameterColor(EffectParams.BotBumpStrength).SetValue(
+            ParameterColor(EffectParams.BotBumpStrength).Set(
             new Vector4(BotBumpStrength * 2.0f,
                         BotBumpStrength * -1.0f,
                         2.0f,
                         -1.0f));
-            ParameterColor(EffectParams.TopBumpStrength).SetValue(
+            ParameterColor(EffectParams.TopBumpStrength).Set(
                     new Vector4(TopBumpStrength * 2.0f,
                                 TopBumpStrength * -1.0f,
                                 2.0f,
                                 -1.0f));
-            ParameterColor(EffectParams.BotColor).SetValue(Color);
-            ParameterColor(EffectParams.BotGloss).SetValue(Gloss);
-            ParameterColor(EffectParams.BotEmissive).SetValue(BotEmissive);
-            ParameterColor(EffectParams.TopColor).SetValue(TopColor);
-            ParameterColor(EffectParams.TopGloss).SetValue(TopGloss);
-            ParameterColor(EffectParams.TopEmissive).SetValue(TopEmissive);
-            ParameterColor(EffectParams.SpecularPower).SetValue(5.0f);
+            ParameterColor(EffectParams.BotColor).Set(Color);
+            ParameterColor(EffectParams.BotGloss).Set(Gloss);
+            ParameterColor(EffectParams.BotEmissive).Set(BotEmissive);
+            ParameterColor(EffectParams.TopColor).Set(TopColor);
+            ParameterColor(EffectParams.TopGloss).Set(TopGloss);
+            ParameterColor(EffectParams.TopEmissive).Set(TopEmissive);
+            ParameterColor(EffectParams.SpecularPower).Set(5.0f);
         }
 
         /// <summary>

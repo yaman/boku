@@ -113,12 +113,12 @@ namespace Boku.SimWorld.Terra
         //Parameter helpers
         public void SetGlobalParams_FD()
         {
-            ParameterColor(EffectParams_FD.Inversion).SetValue(Inversion);
-            ParameterColor(EffectParams_FD.Normals).SetValue(Tile.FaceNormals);
-            ParameterColor(EffectParams_FD.BumpToWorld).SetValue(BumpToWorld);
-            ParameterEdit(EffectParams_FD.Inversion).SetValue(Inversion);
-            ParameterEdit(EffectParams_FD.Normals).SetValue(Tile.FaceNormals);
-            ParameterEdit(EffectParams_FD.BumpToWorld).SetValue(BumpToWorld);
+            ParameterColor(EffectParams_FD.Inversion).Set(Inversion);
+            ParameterColor(EffectParams_FD.Normals).Set(Tile.FaceNormals);
+            ParameterColor(EffectParams_FD.BumpToWorld).Set(BumpToWorld);
+            ParameterEdit(EffectParams_FD.Inversion).Set(Inversion);
+            ParameterEdit(EffectParams_FD.Normals).Set(Tile.FaceNormals);
+            ParameterEdit(EffectParams_FD.BumpToWorld).Set(BumpToWorld);
         }
         public void SetMaterialParams_FD(ushort matIdx, bool forUI)
         {
@@ -197,10 +197,10 @@ namespace Boku.SimWorld.Terra
         //Parameter helpers
         public void SetGlobalParams_FA()
         {
-            ParameterColor(EffectParams_FA.Inversion_FA).SetValue(Inversion[(int)Tile.Face.Top]);
-            ParameterColor(EffectParams_FA.BumpToWorld_FA).SetValue(BumpToWorld[(int)Tile.Face.Top]);
-            ParameterEdit(EffectParams_FA.Inversion_FA).SetValue(Inversion[(int)Tile.Face.Top]);
-            ParameterEdit(EffectParams_FA.BumpToWorld_FA).SetValue(BumpToWorld[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams_FA.Inversion_FA).Set(Inversion[(int)Tile.Face.Top]);
+            ParameterColor(EffectParams_FA.BumpToWorld_FA).Set(BumpToWorld[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams_FA.Inversion_FA).Set(Inversion[(int)Tile.Face.Top]);
+            ParameterEdit(EffectParams_FA.BumpToWorld_FA).Set(BumpToWorld[(int)Tile.Face.Top]);
         }
         public void SetMaterialParams_FA(ushort matIdx, bool forUI)
         {
@@ -1995,18 +1995,18 @@ namespace Boku.SimWorld.Terra
                 }
             }
 
-            ParameterEdit(EffectParams.EditBrushTexture).SetValue(brush.Texture);
-            ParameterEdit(EffectParams.EditBrushStart).SetValue(brushStart);
-            ParameterEdit(EffectParams.EditBrushStartToEnd).SetValue(brushPosition - brushStart);
-            ParameterEdit(EffectParams.EditBrushRadius).SetValue(brushRadius);
+            ParameterEdit(EffectParams.EditBrushTexture).Set(brush.Texture);
+            ParameterEdit(EffectParams.EditBrushStart).Set(brushStart);
+            ParameterEdit(EffectParams.EditBrushStartToEnd).Set(brushPosition - brushStart);
+            ParameterEdit(EffectParams.EditBrushRadius).Set(brushRadius);
             Vector2 toParam = brushPosition - brushStart;
             float lenSq = toParam.LengthSquared();
             if (lenSq > 0.0f)
                 toParam /= toParam.LengthSquared();
-            ParameterEdit(EffectParams.EditBrushToParam).SetValue(toParam);
+            ParameterEdit(EffectParams.EditBrushToParam).Set(toParam);
             /// Note this nasty scaling, because brushRadius is really brushDiameter.
             Vector2 scaleOff = new Vector2(0.5f / (brushRadius * 0.5f), 0.5f);
-            ParameterEdit(EffectParams.EditBrushScaleOff).SetValue(scaleOff);
+            ParameterEdit(EffectParams.EditBrushScaleOff).Set(scaleOff);
 
             bool editMode = (brush.Type & Brush2DManager.BrushType.Selection) == 0;
 
@@ -2072,7 +2072,7 @@ namespace Boku.SimWorld.Terra
             Matrix worldMatrix = Matrix.Identity;
 
             Matrix worldViewProjMatrix = worldMatrix * viewMatrix * projMatrix;
-            ParameterEdit(EffectParams.WorldViewProjMatrix).SetValue(worldViewProjMatrix);
+            ParameterEdit(EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
 
             GraphicsDevice device = BokuGame.bokuGame.GraphicsDevice;
 
@@ -2180,24 +2180,24 @@ namespace Boku.SimWorld.Terra
                 device.RasterizerState = UI2D.Shared.RasterStateWireframe;
 
             //Set shadow params
-            ParameterColor(EffectParams.ShadowTexture).SetValue(InGame.inGame.ShadowCamera.ShadowTexture);
-            ParameterColor(EffectParams.ShadowMask).SetValue(InGame.inGame.ShadowCamera.ShadowMask);
-            ParameterColor(EffectParams.ShadowTextureOffsetScale).SetValue(InGame.inGame.ShadowCamera.OffsetScale);
-            ParameterColor(EffectParams.ShadowMaskOffsetScale).SetValue(InGame.inGame.ShadowCamera.MaskOffsetScale);
-            ParameterEdit(EffectParams.ShadowTexture).SetValue(InGame.inGame.ShadowCamera.ShadowTexture);
-            ParameterEdit(EffectParams.ShadowMask).SetValue(InGame.inGame.ShadowCamera.ShadowMask);
-            ParameterEdit(EffectParams.ShadowTextureOffsetScale).SetValue(InGame.inGame.ShadowCamera.OffsetScale);
-            ParameterEdit(EffectParams.ShadowMaskOffsetScale).SetValue(InGame.inGame.ShadowCamera.MaskOffsetScale);
+            ParameterColor(EffectParams.ShadowTexture).Set(InGame.inGame.ShadowCamera.ShadowTexture);
+            ParameterColor(EffectParams.ShadowMask).Set(InGame.inGame.ShadowCamera.ShadowMask);
+            ParameterColor(EffectParams.ShadowTextureOffsetScale).Set(InGame.inGame.ShadowCamera.OffsetScale);
+            ParameterColor(EffectParams.ShadowMaskOffsetScale).Set(InGame.inGame.ShadowCamera.MaskOffsetScale);
+            ParameterEdit(EffectParams.ShadowTexture).Set(InGame.inGame.ShadowCamera.ShadowTexture);
+            ParameterEdit(EffectParams.ShadowMask).Set(InGame.inGame.ShadowCamera.ShadowMask);
+            ParameterEdit(EffectParams.ShadowTextureOffsetScale).Set(InGame.inGame.ShadowCamera.OffsetScale);
+            ParameterEdit(EffectParams.ShadowMaskOffsetScale).Set(InGame.inGame.ShadowCamera.MaskOffsetScale);
 
             //Set WorldViewProjMatrix param
             Matrix viewMatrix = camera.ViewMatrix;
             Matrix projMatrix = camera.ProjectionMatrix;
             Matrix worldMatrix = Matrix.Identity;
             Matrix worldViewProjMatrix = worldMatrix * viewMatrix * projMatrix;
-            ParameterColor(EffectParams.WorldViewProjMatrix).SetValue(worldViewProjMatrix);
-            ParameterColor(EffectParams.WorldMatrix).SetValue(worldMatrix);
-            ParameterEdit(EffectParams.WorldViewProjMatrix).SetValue(worldViewProjMatrix);
-            ParameterEdit(EffectParams.WorldMatrix).SetValue(worldMatrix);
+            ParameterColor(EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
+            ParameterColor(EffectParams.WorldMatrix).Set(worldMatrix);
+            ParameterEdit(EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
+            ParameterEdit(EffectParams.WorldMatrix).Set(worldMatrix);
 
             //Set WarpCenter
             float worldRadius = (Max - Min).Length() * 0.5f;
@@ -2207,14 +2207,14 @@ namespace Boku.SimWorld.Terra
                 camera.ActualFrom,
                 1.0f / range
                 );
-            ParameterColor(EffectParams.WarpCenter).SetValue(warpCenter);
-            ParameterEdit(EffectParams.WarpCenter).SetValue(warpCenter);
+            ParameterColor(EffectParams.WarpCenter).Set(warpCenter);
+            ParameterEdit(EffectParams.WarpCenter).Set(warpCenter);
 
             //Set cube size params
             var cubeSize = VirtualMap.CubeSize;
             var halfCS = cubeSize * 0.5f;
-            ParameterColor(EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, halfCS));
-            ParameterEdit(EffectParams.InvCubeSize).SetValue(new Vector3(cubeSize, 1.0f / cubeSize, halfCS));
+            ParameterColor(EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, halfCS));
+            ParameterEdit(EffectParams.InvCubeSize).Set(new Vector3(cubeSize, 1.0f / cubeSize, halfCS));
 
             //Calculate the max face dot
             float fov = camera.AspectRatio >= 1.0f ? camera.Fov * camera.AspectRatio : camera.Fov;
@@ -2232,43 +2232,43 @@ namespace Boku.SimWorld.Terra
                 var lightNum = Luz.Count;
                 if (lightNum > 6)
                 {
-                    ParameterColor(EffectParams.VSIndex).SetValue(4);
-                    ParameterEdit(EffectParams.VSIndex).SetValue(4);
+                    ParameterColor(EffectParams.VSIndex).Set(4);
+                    ParameterEdit(EffectParams.VSIndex).Set(4);
                 }
                 else if (lightNum > 4)
                 {
-                    ParameterColor(EffectParams.VSIndex).SetValue(3);
-                    ParameterEdit(EffectParams.VSIndex).SetValue(3);
+                    ParameterColor(EffectParams.VSIndex).Set(3);
+                    ParameterEdit(EffectParams.VSIndex).Set(3);
                 }
                 else if (lightNum > 2)
                 {
-                    ParameterColor(EffectParams.VSIndex).SetValue(2);
-                    ParameterEdit(EffectParams.VSIndex).SetValue(2);
+                    ParameterColor(EffectParams.VSIndex).Set(2);
+                    ParameterEdit(EffectParams.VSIndex).Set(2);
                 }
                 else if (lightNum > 0)
                 {
-                    ParameterColor(EffectParams.VSIndex).SetValue(1);
-                    ParameterEdit(EffectParams.VSIndex).SetValue(1);
+                    ParameterColor(EffectParams.VSIndex).Set(1);
+                    ParameterEdit(EffectParams.VSIndex).Set(1);
                 }
                 else
                 {
-                    ParameterColor(EffectParams.VSIndex).SetValue(0);
-                    ParameterEdit(EffectParams.VSIndex).SetValue(0);
+                    ParameterColor(EffectParams.VSIndex).Set(0);
+                    ParameterEdit(EffectParams.VSIndex).Set(0);
                 }
 
                 //Select the PS
-                ParameterColor(EffectParams.PSIndex).SetValue(0);
-                ParameterEdit(EffectParams.PSIndex).SetValue(0);
+                ParameterColor(EffectParams.PSIndex).Set(0);
+                ParameterEdit(EffectParams.PSIndex).Set(0);
             }
             else // Shader Model v3
             {
                 //SM3 only uses one VS
-                ParameterColor(EffectParams.VSIndex).SetValue(5);
-                ParameterEdit(EffectParams.VSIndex).SetValue(5);
+                ParameterColor(EffectParams.VSIndex).Set(5);
+                ParameterEdit(EffectParams.VSIndex).Set(5);
 
                 //Select the PS
-                ParameterColor(EffectParams.PSIndex).SetValue(2);
-                ParameterEdit(EffectParams.PSIndex).SetValue(2);
+                ParameterColor(EffectParams.PSIndex).Set(2);
+                ParameterEdit(EffectParams.PSIndex).Set(2);
             }
 #endif
 
@@ -2301,8 +2301,8 @@ namespace Boku.SimWorld.Terra
                     {
                         // This is the selection material. It will always be the last material rendered.
                         matIdx = selectedIdx;
-                        ParameterColor(EffectParams.EditBrushScaleOff).SetValue(new Vector2(0.0f, 0.5f));
-                        ParameterEdit(EffectParams.EditBrushScaleOff).SetValue(new Vector2(0.0f, 0.5f));
+                        ParameterColor(EffectParams.EditBrushScaleOff).Set(new Vector2(0.0f, 0.5f));
+                        ParameterEdit(EffectParams.EditBrushScaleOff).Set(new Vector2(0.0f, 0.5f));
                         editMode = true;
                     }
                     else
@@ -2448,8 +2448,8 @@ namespace Boku.SimWorld.Terra
                     {
                         // This is the selection material. It will always be the last material rendered.
                         matIdx = selectedIdx;
-                        ParameterColor(EffectParams.EditBrushScaleOff).SetValue(new Vector2(0.0f, 0.5f));
-                        ParameterEdit(EffectParams.EditBrushScaleOff).SetValue(new Vector2(0.0f, 0.5f));
+                        ParameterColor(EffectParams.EditBrushScaleOff).Set(new Vector2(0.0f, 0.5f));
+                        ParameterEdit(EffectParams.EditBrushScaleOff).Set(new Vector2(0.0f, 0.5f));
                         editMode = true;
                     }
                     else

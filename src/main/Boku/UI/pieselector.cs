@@ -746,17 +746,17 @@ namespace Boku.UI
                 Matrix projMatrix = camera.ProjectionMatrix;
 
                 Matrix worldViewProjMatrix = worldMatrix * viewMatrix * projMatrix;
-                effect.Parameters["WorldViewProjMatrix"].SetValue(worldViewProjMatrix);
-                effect.Parameters["WorldMatrix"].SetValue(worldMatrix);
+                effect.Parameters["WorldViewProjMatrix"].Set(worldViewProjMatrix);
+                effect.Parameters["WorldMatrix"].Set(worldMatrix);
 
                 // used for debugging
-                //effect.Parameters["DiffuseTexture"].SetValue(texture);
+                //effect.Parameters["DiffuseTexture"].Set(texture);
 
-                effect.Parameters["DiffuseColor"].SetValue(this.diffuse);
-                effect.Parameters["SpecularColor"].SetValue(new Vector4(0.12f, 0.12f, 0.12f, 1.0f));
-                effect.Parameters["EmissiveColor"].SetValue(new Vector4(0.01f, 0.01f, 0.01f, 1.0f));
-                effect.Parameters["SpecularPower"].SetValue(4.0f);
-                effect.Parameters["Shininess"].SetValue(0.0f);
+                effect.Parameters["DiffuseColor"].Set(this.diffuse);
+                effect.Parameters["SpecularColor"].Set(new Vector4(0.12f, 0.12f, 0.12f, 1.0f));
+                effect.Parameters["EmissiveColor"].Set(new Vector4(0.01f, 0.01f, 0.01f, 1.0f));
+                effect.Parameters["SpecularPower"].Set(4.0f);
+                effect.Parameters["Shininess"].Set(0.0f);
 
                 if (InGame.inGame.renderEffects != InGame.RenderEffect.Normal)
                 {

@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Runtime.InteropServices;
 using Boku.Common;
 using BokuShared;
 using Microsoft.Xna.Framework;
@@ -87,6 +88,43 @@ namespace Boku
         }
     }
 
+    internal static class MacDockIcon
+    {
+        private const string ObjC = "/usr/lib/libobjc.A.dylib";
+
+        [DllImport(ObjC)] private static extern IntPtr objc_getClass(string name);
+        [DllImport(ObjC)] private static extern IntPtr sel_registerName(string name);
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")] private static extern IntPtr MsgSend(IntPtr receiver, IntPtr selector);
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")] private static extern IntPtr MsgSendPtr(IntPtr receiver, IntPtr selector, IntPtr arg);
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")] private static extern void MsgSendVoid(IntPtr receiver, IntPtr selector, IntPtr arg);
+        [DllImport(ObjC, EntryPoint = "objc_msgSend", CharSet = CharSet.Ansi)] private static extern IntPtr MsgSendStr(IntPtr receiver, IntPtr selector, string arg);
+
+        /// <summary>
+        /// Set NSApp.applicationIconImage from an .icns file so the running
+        /// process keeps the Boku Dock icon instead of the generic app icon.
+        /// </summary>
+        public static void Set(string iconPath)
+        {
+            try
+            {
+                IntPtr app = MsgSend(objc_getClass("NSApplication"), sel_registerName("sharedApplication"));
+                IntPtr nsString = MsgSendStr(objc_getClass("NSString"), sel_registerName("stringWithUTF8String:"), iconPath);
+                IntPtr image = MsgSendPtr(
+                    MsgSend(objc_getClass("NSImage"), sel_registerName("alloc")),
+                    sel_registerName("initWithContentsOfFile:"),
+                    nsString);
+                if (app != IntPtr.Zero && image != IntPtr.Zero)
+                {
+                    MsgSendVoid(app, sel_registerName("setApplicationIconImage:"), image);
+                }
+            }
+            catch
+            {
+                // Not fatal; the bundle icon is still used if this fails.
+            }
+        }
+    }
+
     public class MacGame : Game
     {
         private readonly GraphicsDeviceManager graphics;
@@ -112,6 +150,12 @@ namespace Boku
             XNAControl.ContentManager = new MacContentManager(Services, AppContext.BaseDirectory);
             base.Initialize();
 
+            string iconPath = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "Resources", "AppIcon.icns"));
+            if (File.Exists(iconPath))
+            {
+                MacDockIcon.Set(iconPath);
+            }
+
             game = new BokuGame();
             game.Initialize();
             game.LoadContent();
@@ -121,6 +165,10 @@ namespace Boku
         protected override void Update(GameTime gameTime)
         {
             game?.Update();
+            if (System.Windows.Forms.Application.ExitRequested)
+            {
+                Exit();
+            }
             base.Update(gameTime);
         }
 
@@ -147,6 +195,11 @@ namespace Boku
             {
                 game.Run();
             }
+
+            // Some game subsystems leave foreground threads alive; the CLR would
+            // otherwise wait forever in ThreadStore::WaitForOtherThreads() after
+            // the window closes.  Terminate the process once the game loop ends.
+            Environment.Exit(0);
         }
     }
 }

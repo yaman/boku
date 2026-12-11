@@ -38,8 +38,8 @@ namespace Boku.Fx
 
             SetUvToPos();
 
-            effect.Parameters["Attenuation"].SetValue(attenuation);
-            effect.Parameters["SourceTexture"].SetValue(source);
+            effect.Parameters["Attenuation"].Set(attenuation);
+            effect.Parameters["SourceTexture"].Set(source);
 
             effect.CurrentTechnique = effect.Techniques[technique];
 

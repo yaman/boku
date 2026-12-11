@@ -838,6 +838,9 @@ namespace Boku.Common
             {
 #if NETFX_CORE
                 Debug.Assert(false, "What's the proper way to test this?");
+#elif KODU_SKIA
+                // Console.CapsLock is Windows-only and throws on macOS.
+                kbdShift ^= false;
 #else
                 kbdShift ^= Console.CapsLock;
 #endif

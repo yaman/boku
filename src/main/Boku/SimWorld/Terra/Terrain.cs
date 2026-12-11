@@ -2198,6 +2198,10 @@ namespace Boku.SimWorld.Terra
             ParameterColor(EffectParams.WorldMatrix).Set(worldMatrix);
             ParameterEdit(EffectParams.WorldViewProjMatrix).Set(worldViewProjMatrix);
             ParameterEdit(EffectParams.WorldMatrix).Set(worldMatrix);
+            // MonoGame leaves the shared LightWrap at zero for effects other
+            // than Standard; without it the terrain diffuse term is black.
+            ParameterColor(EffectParams.LightWrap).Set(ShaderGlobals.MakeWrapVec(1.0f));
+            ParameterEdit(EffectParams.LightWrap).Set(ShaderGlobals.MakeWrapVec(1.0f));
 
             //Set WarpCenter
             float worldRadius = (Max - Min).Length() * 0.5f;

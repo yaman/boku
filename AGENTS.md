@@ -178,6 +178,7 @@ Every change is guarded or justified. Do not revert these without reading why.
 | `EffectCache.cs` | `EffectParameterExtensions.Set` (null-safe writes); assert suppressed under `KODU_SKIA`. 245 call sites use `.Set(...)`. |
 | `FBXModel.cs` | Under `KODU_SKIA`, surface colors are drawn with the standard shaders; each part's triangles are grouped by material index so bots and foliage keep their surface colors. The `_SURF` techniques themselves are still not used (see known issue 2). |
 | `RoadStdRenderObj.cs` | Sets `LightWrap` explicitly for the road/wall shader; MonoGame leaves the shared global at zero, which made walls render black. |
+| `TerrainMaterial.cs`, `Terrain.cs` | Fall back to the base layer when a material has no top layer, and set `LightWrap`/`ShadowAttenuation` explicitly so terrain is not black. |
 | `Billboard.cs` | Removed the unused `WorldMatrix` parameter (MonoGame strips it). |
 | `TitleScreen.cs` | Missing `MicrosoftLogo` asset falls back to a transparent texture. |
 | `WinStoreHelpers.cs` | `IsRunningAsUwp` returns false on non-Windows. |

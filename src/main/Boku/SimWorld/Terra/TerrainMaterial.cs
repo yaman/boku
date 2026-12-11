@@ -51,8 +51,10 @@ namespace Boku.SimWorld.Terra
             TopBumpStrength,
             BotUVWToUV,
             TopUVWToUV,
+            LightWrap,
+            ShadowAttenuation,
         }
-        public const int EffectParamsNum = (int)EffectParams.TopUVWToUV;
+        public const int EffectParamsNum = (int)EffectParams.ShadowAttenuation;
         public enum EffectTechs
         {
             TerrainDepthPass = InGame.RenderEffect.Normal,
@@ -575,6 +577,8 @@ namespace Boku.SimWorld.Terra
             ParameterEdit(EffectParams.TopGloss).Set(TopGloss);
             ParameterEdit(EffectParams.TopEmissive).Set(TopEmissive);
             ParameterEdit(EffectParams.SpecularPower).Set(5.0f);
+            ParameterEdit(EffectParams.LightWrap).Set(ShaderGlobals.MakeWrapVec(1.0f));
+            ParameterEdit(EffectParams.ShadowAttenuation).Set(0.7f);
 
             ParameterColor(EffectParams.BotBumpStrength).Set(
             new Vector4(BotBumpStrength * 2.0f,
@@ -593,6 +597,8 @@ namespace Boku.SimWorld.Terra
             ParameterColor(EffectParams.TopGloss).Set(TopGloss);
             ParameterColor(EffectParams.TopEmissive).Set(TopEmissive);
             ParameterColor(EffectParams.SpecularPower).Set(5.0f);
+            ParameterColor(EffectParams.LightWrap).Set(ShaderGlobals.MakeWrapVec(1.0f));
+            ParameterColor(EffectParams.ShadowAttenuation).Set(0.7f);
         }
 
         /// <summary>
@@ -618,6 +624,35 @@ namespace Boku.SimWorld.Terra
                 {
                     InitSM3(matIdx);
                 }
+
+                // Materials that only define a base layer leave the top layer
+                // at its default zero color, which renders black.  Fall back to
+                // the base layer for the top color/texture/bump, and give the
+                // top a small self-lit component so it stays visible.
+                bool hadTopColor = xmlData.TopColor != Vector4.Zero;
+                if (!hadTopColor)
+                {
+                    xmlData.TopColor = xmlData.Color;
+                }
+                if (xmlData.TopDiffuse[0] == null)
+                {
+                    xmlData.TopDiffuse[0] = xmlData.BotDiffuse[0];
+                }
+                if (xmlData.TopBump[0] == null)
+                {
+                    xmlData.TopBump[0] = xmlData.BotBump[0];
+                }
+#if KODU_SKIA
+                if (!hadTopColor && xmlData.Color != Vector4.Zero)
+                {
+                    TopEmissive = new Vector4(
+                        xmlData.Color.X * 0.6f,
+                        xmlData.Color.Y * 0.6f,
+                        xmlData.Color.Z * 0.6f,
+                        1.0f);
+                    BotEmissive = TopEmissive;
+                }
+#endif
 
                 if (xmlData.BotDiffuse[0] == null)
                 {
